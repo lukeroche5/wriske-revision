@@ -1,0 +1,715 @@
+<!doctype html>
+<html lang="en"><head><script>
+(function(){var KA='pa_attempts_v1',real=window.fetch.bind(window);
+function J(x,s){return new Response(JSON.stringify(x),{status:s||200,headers:{'Content-Type':'application/json'}})}
+function rd(){try{return JSON.parse(localStorage.getItem(KA)||'[]')}catch(e){return[]}}
+window.fetch=async function(u,o){
+  if(typeof u==='string'&&u.indexOf('/api/')===0){
+    if(u==='/api/data'){var a=await Promise.all([real('questions.json'),real('lists.json')]);
+      var q=await a[0].json(),l=await a[1].json();return J({papers:q.papers,lists:l,attempts:rd()})}
+    if(u==='/api/attempt'){var at=rd();try{at.push(JSON.parse(o.body));localStorage.setItem(KA,JSON.stringify(at.slice(-200)))}catch(e){}return J({ok:true})}
+    return J({error:'Editing questions is disabled on the website.'},403)}
+  return real(u,o)}})();
+</script><meta charset="utf-8"><title>Prescribing Practice</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{--teal:#17829a;--banner:#bdeaf6;--page:#f0f0f0;--stem:#f5fcff;--panel:#ebebeb;--next:#5bc0de;--c-diag:#c53bb8;--c-free:#ff6a00;--c-pres:#00a651;--c-rev:#1a5bc4}
+*{box-sizing:border-box}
+body{margin:0;background:var(--page);font-family:Verdana,Geneva,sans-serif;font-size:13px;color:#222}
+body.big{font-size:16px}
+body.hc{background:#000;color:#fff}
+body.hc .card,body.hc .stem,body.hc .panel{background:#111!important;color:#fff!important;border-color:#fff!important}
+body.hc .banner{background:#000;color:#ff0;border:1px solid #ff0}
+header.top{background:#fff;box-shadow:0 2px 6px #0003;padding:14px 0}
+header.top .in{max-width:960px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;padding:0 16px}
+.logo{font-weight:bold;color:var(--teal);letter-spacing:1px;font-size:15px;line-height:1.1}
+nav a{margin-left:18px;color:#124f6b;text-decoration:none;font-size:14px;cursor:pointer;padding-bottom:6px}
+nav a.on{border-bottom:3px solid #124f6b}
+.wrap{max-width:900px;margin:12px auto;padding:0 8px}
+.banner{background:var(--banner);color:#0f6f86;font-weight:bold;text-align:center;padding:8px 28px;position:relative;font-size:12px}
+.banner .x{position:absolute;right:8px;top:4px;cursor:pointer;font-size:18px;font-weight:normal}
+.card{background:#fff;margin-top:8px;padding:14px;box-shadow:0 0 4px #0002}
+.hd{display:flex;flex-wrap:wrap;align-items:flex-start;gap:8px;position:relative}
+.hd .l{min-width:190px}
+.idtag{background:#e9e9e9;font-weight:bold;padding:3px 6px;font-family:'Courier New',monospace;display:inline-block}
+.badge{color:#fff;padding:3px 8px;margin-left:4px;display:inline-block}
+.setting{background:#d9d9d9;padding:4px 8px;display:inline-block;margin:6px 4px 0 0}
+.tools{display:flex;gap:4px;align-items:center;flex-wrap:wrap;margin-left:40px;max-width:190px}
+.ib{width:30px;height:30px;background:#fff;border:1px solid #e3e3e3;display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--teal);position:relative}
+.ib svg{width:20px;height:20px;fill:var(--teal)}
+.ib:hover{background:#eef}
+.right{margin-left:auto;display:flex;align-items:center;gap:6px}
+.mfr{border:1px solid #ddd;padding:7px 10px;background:#fff;display:flex;align-items:center;gap:6px;box-shadow:0 1px 3px #0002;cursor:pointer;user-select:none}
+.fs{font-size:20px;color:#555;cursor:pointer;margin:0 4px}
+.nav{background:var(--next);color:#fff;border:0;width:46px;height:38px;font-size:24px;cursor:pointer;box-shadow:0 1px 3px #0004}
+.nav:disabled{opacity:.4;cursor:default}
+.cols{display:flex;gap:16px;margin-top:10px;align-items:flex-start}
+.lc{flex:0 0 416px;min-width:0}
+.lc .stem{flex:none;width:100%}
+.stem{flex:0 0 416px;background:var(--stem);border:1px solid #aaa;padding:10px;line-height:1.45}
+.stem p{margin:5px 0}
+.stem b{display:block;margin-top:6px}
+.pt{border-collapse:collapse;width:100%;margin:4px 0 8px}
+.pt td,.pt th{border:1px solid #333;padding:2px 4px;vertical-align:top}
+.task{background:#f4fae9;border:1px solid #bdc9a5;padding:10px;margin-top:10px;line-height:1.45}
+.panel{flex:1;background:var(--panel);border:1px solid #999;padding:10px;min-width:0}
+.panel h4{margin:0 0 4px;font-size:13px}
+.panel label.f{display:block;font-weight:bold;margin:6px 0 2px}
+textarea.ans{width:100%;height:200px;border:1px solid #aaa;padding:6px;font-family:inherit;font-size:inherit;resize:vertical}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:6px 16px}
+.ac{position:relative}
+.ac input{width:100%;padding:5px 6px;border:1px solid #bbb;font-size:12px;font-family:inherit;background:#fff}
+.ac input:focus{outline:0;border:1px solid #1e62a0;box-shadow:0 0 0 1px #1e62a0 inset}
+.ac .val{background:#fff;border:1px solid #bbb;padding:5px 24px 5px 6px;font-size:12px;position:relative;min-height:26px}
+.ac .val .clr{position:absolute;right:6px;top:3px;cursor:pointer;font-weight:bold}
+.ac ul{position:absolute;z-index:20;left:0;right:0;top:100%;background:#fff;border:1px solid #1e62a0;margin:0;padding:2px;list-style:none;max-height:190px;overflow:auto;font-size:12px}
+.ac li{padding:4px 5px;color:#555;cursor:pointer}
+.ac li.sel{background:#1e62a0;color:#fff}
+.stat{font-size:12px;padding:4px 0}
+.sel-dur{font-size:12px;border:1px solid #bbb;padding:3px;background:#fff}
+.rv{border-collapse:collapse;width:100%}
+.rv th{text-align:left;border-bottom:1px solid #999;padding:3px}
+.rv td{border-bottom:1px solid #ccc;padding:5px 3px;vertical-align:top;font-size:12px}
+.rv input[type=checkbox]{width:18px;height:18px}
+.dx{margin-top:10px;background:var(--panel);border:1px solid #999;padding:10px}
+.tabs{display:flex;justify-content:center;gap:4px;margin-bottom:8px}
+.tab{padding:7px 10px;background:#f3f3f3;cursor:pointer;color:#555}
+.tab.on{background:#fff;color:#124f6b;border-bottom:2px solid #124f6b}
+.dxb{display:flex;gap:16px;background:#fff;padding:10px;min-height:260px}
+.dxl{flex:1.5;max-height:380px;overflow:auto;border-left:2px solid #1e62a0;padding-left:4px}
+.dxr{flex:1}
+.grp{background:#dcf1fb;font-weight:bold;padding:7px 8px;margin:4px 0;cursor:pointer;display:flex;gap:8px;align-items:center}
+.grp i{background:#0b4a85;color:#fff;border-radius:50%;width:18px;height:18px;display:inline-flex;align-items:center;justify-content:center;font-style:normal;font-size:14px}
+.tst{margin:2px 0 2px 28px;padding:5px 8px;background:#f6fbfe;cursor:pointer;border:1px solid #e1eef5}
+.tst:hover{background:#e5f4fb}
+.tst{display:flex;justify-content:space-between;align-items:center}
+.addb{border:1px solid #bbb;background:#fff;padding:1px 8px;font-size:11px;color:#444;white-space:nowrap}
+.sgrp{border:1px solid #1e62a0;margin:16px 0 8px;padding:12px 6px 4px;position:relative}
+.sleg{position:absolute;top:-9px;left:10px;background:#fff;border:1px solid #1e62a0;padding:0 6px;font-size:11px;color:#1e62a0}
+.tst.picked{background:#fff7d6;font-weight:bold}
+.noitems{background:#bdeaf6;color:#0f6f86;font-weight:bold;text-align:center;padding:5px}
+.added{background:#fff7d6;padding:6px 8px;margin:4px 0;display:flex;justify-content:space-between;font-weight:bold}
+.added span.x{cursor:pointer;color:#111;font-size:16px}
+.warn{color:#a00;font-weight:bold;padding:4px 0}
+.chip{display:inline-block;background:#fff7d6;border:1px solid #e0cf8a;padding:3px 8px;margin:3px;cursor:pointer;font-size:12px}
+.modal-bg{position:fixed;inset:0;background:#0006;z-index:100;display:flex;align-items:flex-start;justify-content:center;padding-top:30px}
+.modal{background:#fff;border:2px solid #1e62a0;width:min(750px,96vw);box-shadow:0 4px 20px #0006;max-height:92vh;overflow:auto}
+.modal h2{margin:0;text-align:center;color:#124f8a;font-size:18px;padding:10px;position:relative}
+.modal h2 .x{position:absolute;right:12px;top:6px;color:#999;cursor:pointer}
+.dsh{display:flex;gap:14px;padding:12px}
+.dsh .a{flex:1;border:1px solid #ddd;padding:8px;min-height:200px}
+.dsh .b{flex:1}
+.box{border:1px solid #ddd;padding:8px;margin-bottom:10px;font-size:12px}
+.box h5{margin:0 0 6px;font-size:12px;color:#444}
+.qn{display:inline-block;min-width:24px;height:22px;line-height:20px;text-align:center;border:1px solid #333;background:#fff;margin:3px 3px 3px 0;cursor:pointer;font-weight:bold;font-size:12px;box-shadow:1px 1px 2px #0005;position:relative;color:#000}
+.qn.ans{background:#000;color:#fff}
+.qn.cur{background:#7fd3ef;color:#000}
+.qn.fl::after{content:"";position:absolute;right:0;top:0;border-top:9px solid #f59a00;border-left:9px solid transparent}
+.sq{display:inline-block;width:22px;height:22px;border:1px solid #333;vertical-align:middle;position:relative}
+.lg{display:flex;justify-content:space-between;align-items:center;margin:6px 0;color:#555;font-weight:bold}
+.endb{display:inline-flex;align-items:center;gap:6px;background:#fbd4d8;color:#d9202f;font-weight:bold;border:0;padding:8px 14px;cursor:pointer;font-size:13px}
+.btn{background:#0a8f4d;color:#fff;border:0;padding:9px 18px;cursor:pointer;font-size:13px;box-shadow:0 1px 3px #0004;font-family:inherit}
+.btn.red{background:#e31c2d}
+.btn.grey{background:#777}
+.btn.blue{background:#0d6fa3}
+.sum th{color:#333;padding:10px}
+.sum td{text-align:center;padding:10px;border-top:1px solid #ddd}
+.secb{color:#fff;padding:6px;display:block;text-align:center;min-width:200px}
+.calc{position:fixed;z-index:120;top:60px;left:40px;width:150px;background:#c9e9f3;border:1px solid #9bc;box-shadow:0 3px 12px #0005;padding:6px;border-radius:3px;user-select:none}
+.calc .t{font-size:17px;color:#333;cursor:move;padding:2px 6px;display:flex;justify-content:space-between}
+.calc .scr{background:#fff;height:28px;margin:3px 0 6px;text-align:right;padding:4px;overflow:hidden;font-size:13px}
+.calc .k{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}
+.calc button{border:1px solid #9bc;background:#f2fbff;padding:7px 0;cursor:pointer;font-size:14px;font-family:inherit;border-radius:3px}
+.calc button.c{background:#e0242d;color:#fff}.calc button.bk{background:#f59a00;color:#fff}
+.calc button.o{background:#4bb5d6;color:#fff}.calc button.eq{background:#2aa745;color:#fff}
+.dd{position:absolute;top:32px;left:0;background:#fff;border:1px solid #ccc;box-shadow:0 2px 8px #0003;z-index:30;min-width:130px}
+.dd a{display:block;padding:7px 12px;color:#333;text-decoration:none;font-size:12px}
+.dd a:hover{background:#eef}
+.home h2{color:#124f6b;margin:6px 0}
+table.t{width:100%;border-collapse:collapse;background:#fff}
+table.t th,table.t td{padding:10px;border-bottom:1px solid #ddd;text-align:left;vertical-align:top}
+.res-ok{background:#d9f2d9}.res-bad{background:#fbdcdc}.res-part{background:#fff3cd}
+.mod{background:#fff;border:1px solid #ccc;padding:8px;margin:6px 0}
+.yours{background:#f6e3c8;padding:5px 8px;font-weight:bold;display:flex;justify-content:space-between}
+.correct{background:#d3e8cb;padding:5px 8px;font-weight:bold;display:flex;justify-content:space-between}
+.item{background:#fff8cf;padding:6px 8px;margin:4px 0;display:flex;justify-content:space-between}
+.fb{background:#fff;border-left:4px solid var(--teal);padding:8px;margin-top:10px}
+pre.tpl{background:#fafafa;border:1px solid #ddd;padding:8px;overflow:auto;font-size:11px;max-height:240px}
+input.txt,select.txt,textarea.txt{width:100%;padding:6px;border:1px solid #bbb;font-family:inherit;font-size:12px}
+@media(max-width:820px){.cols{flex-direction:column}.lc{flex:none;width:100%}.stem{flex:none;width:100%}.tools{margin-left:0}}
+
+.addwrap{display:flex;gap:14px;align-items:flex-start;max-width:1250px;margin:0 auto}
+.side{flex:0 0 250px;position:sticky;top:8px;max-height:calc(100vh - 20px);overflow:auto;background:#fff;border:1px solid #c9d6df;border-radius:3px;padding:8px;font-size:13px}
+.side .ph{font-weight:bold;color:#124f6b;margin:10px 0 4px}
+.side .qi{padding:5px 6px;cursor:pointer;border-bottom:1px solid #eee}
+.side .qi:hover{background:#eef6fb}.side .qi.on{background:#cfe8f7;font-weight:bold}
+.side .qi small{color:#667;display:block}
+.actbar{position:sticky;bottom:0;background:#f1f6fa;padding:8px;border-top:2px solid #124f6b;margin-top:12px}
+.sect{font-weight:bold;color:#fff;background:#124f6b;padding:4px 8px;margin:16px 0 6px;font-size:13px}
+@media(max-width:900px){.addwrap{flex-direction:column}.side{position:static;flex:none;width:100%;max-height:200px}}
+</style></head><body>
+<header class="top"><div class="in"><div class="logo">PRESCRIBING<br>PRACTICE</div>
+<nav><a id="nav-home" onclick="goHome()">HOME</a></nav></div></header>
+<div class="wrap" id="app">Loading...</div>
+<script>
+const $=(s,r=document)=>r.querySelector(s);
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const COL={diagnosis:'var(--c-diag)',freetext:'var(--c-free)',prescribing:'var(--c-pres)',review:'var(--c-rev)'};
+const TNAME={diagnosis:'Request Tests',freetext:'Free Text',prescribing:'Prescribing',review:'Prescription Review'};
+let DATA=null, paper=null, S=null, view='home', timer=null;
+
+async function load(){const r=await fetch('/api/data');DATA=await r.json();}
+const norm=s=>String(s||'').toLowerCase().replace(/\s+/g,'');
+function setNav(id){document.querySelectorAll('nav a').forEach(a=>a.classList.remove('on'));if(id)$('#nav-'+id).classList.add('on')}
+function stopTimer(){if(timer){clearInterval(timer);timer=null}}
+
+/* ---------- HOME ---------- */
+function goHome(){
+  if(S&&view==='exam'&&!confirm('Leave this assessment? Your answers are autosaved and can be resumed.'))return;
+  stopTimer();view='home';setNav('home');
+  const rows=DATA.papers.map(p=>{
+    const last=[...DATA.attempts].reverse().find(a=>a.paperId===p.id);
+    const sv=localStorage.getItem('pa_'+p.id);
+    return `<tr><td><b>${esc(p.title)}</b></td><td>${esc(p.intro||'')}<br><small>${p.questions.length} questions</small></td>
+    <td><button class="btn" onclick="intro('${p.id}')">${sv?'RESUME / START':'START TEST'} ▶</button></td>
+    <td>${last?`<button class="btn blue" onclick="showLast('${p.id}')">RESULTS (${last.pct}%)</button>`:'—'}</td></tr>`}).join('');
+  $('#app').innerHTML=`<div class="home card"><h2>Practice assessments</h2>
+  <p>Formative practice in the style of an online prescribing assessment. Answers are scored against the model answers in each question, and you get feedback when you end the assessment.</p>
+  <table class="t"><tr><th>Paper</th><th>Description</th><th>Test</th><th>Results</th></tr>${rows}</table></div>`;
+}
+function showLast(pid){
+  const a=[...DATA.attempts].reverse().find(x=>x.paperId===pid);
+  paper=DATA.papers.find(p=>p.id===pid);
+  S={answers:a.answers,flags:{},visited:{},start:a.start,idx:0,end:a.end};
+  results();
+}
+
+/* ---------- INTRO / START ---------- */
+function intro(pid){
+  paper=DATA.papers.find(p=>p.id===pid);
+  $('#app').innerHTML=`<div class="card"><b>Introduction</b><p>${esc(paper.intro||'')}</p>
+  <p>You may take the assessment as many times as you wish. You will be shown model answers for each question when you finish.</p>
+  <button class="btn" onclick="startExam()">START</button></div>`;
+}
+function startExam(){
+  const key='pa_'+paper.id;let saved=null;
+  try{saved=JSON.parse(localStorage.getItem(key)||'null')}catch(e){}
+  if(saved&&saved.n===paper.questions.length&&confirm('Resume your unfinished attempt? (Cancel starts a new one)')){S=saved.S}
+  else S={answers:{},flags:{},visited:{},start:Date.now(),idx:0};
+  view='exam';setNav(null);showQ(S.idx);
+}
+function save(){if(S&&paper)localStorage.setItem('pa_'+paper.id,JSON.stringify({n:paper.questions.length,S}))}
+
+/* ---------- helpers: answered ---------- */
+function isAns(i){const q=paper.questions[i],a=S.answers[q.id];if(!a)return false;
+  if(q.type==='diagnosis')return (a.sel||[]).length>0;
+  if(q.type==='freetext')return (a.text||'').trim().length>0;
+  if(q.type==='prescribing')return !!(a.medicine||a.fluid);
+  if(q.type==='review')return (a.A||[]).length+(a.B||[]).length>0;return false}
+
+/* ---------- autocomplete ---------- */
+function ac(host,o){
+  host.innerHTML='';host.classList.add('ac');
+  if(o.value){const v=document.createElement('div');v.className='val';v.innerHTML=`${esc(o.value)}<span class="clr">×</span>`;
+    v.querySelector('.clr').onclick=()=>{o.onChange('');ac(host,{...o,value:''})};host.appendChild(v);return}
+  const inp=document.createElement('input');inp.placeholder=o.placeholder||'Enter characters to search';inp.autocomplete='off';
+  const ul=document.createElement('ul');ul.style.display='none';host.append(inp,ul);let items=[],cur=0;
+  const choose=v=>{o.onChange(v);ac(host,{...o,value:v})};
+  const draw=()=>{const t=inp.value.trim().toLowerCase();
+    if(t.length<(o.min||1)){ul.style.display='none';return}
+    const a=o.list.filter(x=>x.toLowerCase().includes(t));
+    items=a.sort((x,y)=>(x.toLowerCase().startsWith(t)?0:1)-(y.toLowerCase().startsWith(t)?0:1)).slice(0,60);cur=0;
+    ul.innerHTML=items.map((x,i)=>`<li class="${i?'':'sel'}" data-i="${i}">${esc(x)}</li>`).join('');
+    ul.style.display=items.length?'block':'none'};
+  inp.oninput=draw;
+  inp.onkeydown=e=>{if(!items.length||ul.style.display==='none')return;
+    if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();cur=(cur+(e.key==='ArrowDown'?1:-1)+items.length)%items.length;
+      [...ul.children].forEach((l,i)=>l.classList.toggle('sel',i===cur));ul.children[cur].scrollIntoView({block:'nearest'})}
+    else if(e.key==='Enter'){e.preventDefault();choose(items[cur])}else if(e.key==='Escape')ul.style.display='none'};
+  ul.onmousedown=e=>{const li=e.target.closest('li');if(li){e.preventDefault();choose(items[+li.dataset.i])}};
+  inp.onblur=()=>setTimeout(()=>ul.style.display='none',120);
+}
+
+/* ---------- exam screen ---------- */
+function showQ(i){
+  S.idx=i;const q=paper.questions[i];S.visited[q.id]=1;save();
+  const a=S.answers[q.id]=S.answers[q.id]||{};
+  const n=paper.questions.length;
+  const head=`<div class="banner" id="bn">You must click 'Exit' and leave the practice assessment properly before your answers will be scored<span class="x" onclick="$('#bn').remove()">×</span></div>
+  <div class="card"><div class="hd"><div class="l"><span class="idtag">ID : ${esc(q.id)}</span><span class="badge" style="background:${COL[q.type]}">${TNAME[q.type]}</span>
+   <div>${q.setting?`<span class="setting">${esc(q.setting)}</span>`:''}<b>${q.marks} marks</b></div></div>
+   <div class="tools">
+    <div class="ib" title="Abbreviations" onclick="abbr()"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M7 14l5-5 5 5" stroke="#fff" stroke-width="2" fill="none"/></svg></div>
+    <div class="ib" style="width:44px" title="Online resources" onclick="toggleDD(event)"><svg viewBox="0 0 24 24"><path d="M3 5h8v14H3zM13 5h8v14h-8z" opacity=".9"/></svg>▾
+      <div class="dd" id="dd" style="display:none"><a href="https://bnf.nice.org.uk/" target="_blank">NICE BNF</a><a href="https://bnfc.nice.org.uk/" target="_blank">NICE BNFc</a></div></div>
+    <div class="ib" title="Calculator" onclick="calc()"><svg viewBox="0 0 24 24"><path d="M5 2h14v20H5zM8 5h8v4H8zM8 12h2v2H8zm3 0h2v2h-2zm3 0h2v2h-2zM8 16h2v2H8zm3 0h2v2h-2zm3 0h2v2h-2z" fill-rule="evenodd"/></svg></div>
+    <div class="ib" title="Assessment dashboard" onclick="dash()"><svg viewBox="0 0 24 24"><path d="M3 5h18v3H3zM3 11h18v3H3zM3 17h18v3H3z"/></svg></div>
+    <div class="ib" title="Contrast" onclick="document.body.classList.toggle('hc')"><svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 100 20z"/><circle cx="12" cy="12" r="9.5" fill="none" stroke="#17829a"/></svg></div></div>
+   <div class="right"><label class="mfr"><input type="checkbox" id="mfr" ${S.flags[q.id]?'checked':''}>Mark for review</label>
+    <span class="fs" onclick="document.body.classList.remove('big')" style="font-size:15px">A</span><span class="fs" onclick="document.body.classList.add('big')">A</span>
+    ${i>0?'<button class="nav" onclick="go(-1)">←</button>':''}<button class="nav" onclick="go(1)">→</button></div></div>`;
+  let body='';
+  if(q.type==='diagnosis')body=dxBody(q,a);
+  else{
+    body=`<div class="cols"><div class="lc"><div class="stem">${q.stem_html}${q.type==='freetext'?`<p><b>${q.task_html||''}</b></p>`:''}</div>
+    ${q.type!=='freetext'&&q.task_html?`<div class="task">${q.task_html}</div>`:''}</div><div class="panel" id="pn"></div></div>`;
+  }
+  $('#app').innerHTML=head+body+'</div>';
+  $('#mfr').onchange=e=>{S.flags[q.id]=e.target.checked?1:0;save()};
+  if(q.type==='freetext'){
+    $('#pn').innerHTML=`<h4>Answer</h4><textarea class="ans"></textarea>`;const t=$('#pn textarea');t.value=a.text||'';
+    t.oninput=()=>{a.text=t.value;save()};
+  }else if(q.type==='prescribing'){q.variant==='fluid'?fluidForm(q,a):presForm(q,a)}
+  else if(q.type==='review')revForm(q,a);
+  else dxInit(q,a);
+  window.scrollTo(0,0);
+}
+function go(d){const n=paper.questions.length,i=S.idx+d;if(i>=n)return summary();if(i<0)return;showQ(i)}
+function toggleDD(e){e.stopPropagation();const d=$('#dd');d.style.display=d.style.display==='none'?'block':'none';
+  setTimeout(()=>document.addEventListener('click',()=>{const x=$('#dd');if(x)x.style.display='none'},{once:true}))}
+
+function presForm(q,a){
+  const L=DATA.lists;a.duration=a.duration||'7 days';
+  $('#pn').innerHTML=`<h4>PRESCRIPTION FORM</h4><label class="f">Medicine</label><div id="f-med"></div>
+  <div class="grid2"><div><label class="f">Dose</label><div id="f-dose"></div></div><div><label class="f">Route</label><div id="f-route"></div></div>
+  <div><label class="f">Frequency</label><div id="f-freq"></div></div>
+  <div><label class="f">Duration</label><select class="sel-dur" id="f-dur">${L.durations.map(d=>`<option ${d===a.duration?'selected':''}>${esc(d)}</option>`).join('')}</select></div>
+  <div><label class="f">Prescriber</label><div class="stat">You</div></div><div><label class="f">Date</label><div class="stat">${new Date().toLocaleDateString('en-GB')}</div></div></div>`;
+  ac($('#f-med'),{list:L.medicines,min:3,value:a.medicine,placeholder:'Enter 3 or more characters to search',onChange:v=>{a.medicine=v;save()}});
+  ac($('#f-dose'),{list:L.doses,value:a.dose,onChange:v=>{a.dose=v;save()}});
+  ac($('#f-route'),{list:L.routes,value:a.route,onChange:v=>{a.route=v;save()}});
+  ac($('#f-freq'),{list:L.frequencies,value:a.frequency,onChange:v=>{a.frequency=v;save()}});
+  $('#f-dur').onchange=e=>{a.duration=e.target.value;save()};
+}
+function mins(s){const m=String(s||'').match(/([\d.]+)\s*(minute|hour)/i);return m?parseFloat(m[1])*(/hour/i.test(m[2])?60:1):null}
+function vol(s){const m=String(s||'').match(/([\d.]+)\s*mL/i);return m?parseFloat(m[1]):null}
+function rate(a){const v=vol(a.volume),m=mins(a.duration);return v&&m?(v/m):null}
+function fluidForm(q,a){
+  const L=DATA.lists;
+  $('#pn').innerHTML=`<h4>PRESCRIPTION FORM</h4><label class="f">Infusion Fluid</label><div id="f-fl"></div>
+  <label class="f">Volume</label><div id="f-vol"></div><label class="f">Route</label><div class="stat">IV</div>
+  <label class="f">Duration</label><div id="f-du"></div><label class="f">Infusion Rate <i>(mL/min)</i></label><div class="stat" id="f-rate">-</div>
+  <div class="grid2"><div><label class="f">Prescriber</label><div class="stat">You</div></div><div><label class="f">Date</label><div class="stat">${new Date().toLocaleDateString('en-GB')}</div></div></div>`;
+  const upd=()=>{const r=rate(a);$('#f-rate').textContent=r?r.toFixed(1):'-';save()};
+  ac($('#f-fl'),{list:L.fluids,min:3,value:a.fluid,placeholder:'Enter 3 or more characters to search',onChange:v=>{a.fluid=v;upd()}});
+  ac($('#f-vol'),{list:L.volumes,value:a.volume,placeholder:'Enter characters to search',onChange:v=>{a.volume=v;upd()}});
+  ac($('#f-du'),{list:L.fluid_durations,value:a.duration,placeholder:'Enter characters to search',onChange:v=>{a.duration=v;upd()}});
+  upd();
+}
+function revForm(q,a){
+  a.A=a.A||[];a.B=a.B||[];
+  $('#pn').innerHTML=`<h4>CURRENT PRESCRIPTIONS</h4><table class="rv"><tr><th>Medicine</th><th>Dose</th><th>Route</th><th>Frequency</th><th>A</th><th>B</th></tr>
+  ${q.prescriptions.map((p,i)=>`<tr><td>${esc(p.medicine)}</td><td>${esc(p.dose)}</td><td>${esc(p.route)}</td><td>${esc(p.frequency)}</td>
+  <td><input type="checkbox" data-c="A" data-i="${i}" ${a.A.includes(i)?'checked':''}></td><td><input type="checkbox" data-c="B" data-i="${i}" ${a.B.includes(i)?'checked':''}></td></tr>`).join('')}</table>`;
+  $('#pn').onchange=e=>{const c=e.target.dataset.c;if(!c)return;const i=+e.target.dataset.i;
+    a[c]=a[c].filter(x=>x!==i);if(e.target.checked)a[c].push(i);save()};
+}
+let DXTAB=null,DXOPEN={};
+function flatTests(tree,path,out){path=path||[];out=out||{};
+  Object.entries(tree).forEach(([k,v])=>{if(Array.isArray(v))v.forEach(t=>{out[t]=path.concat(k)});else flatTests(v,path.concat(k),out)});return out}
+function testTree(q){return q.tests||DATA.lists.test_catalogue}
+function dxBody(q,a){
+  return `<div class="stem" style="margin-top:10px;flex:none">${q.stem_html}<p><b>${q.task_html||''}</b></p></div><div class="dx"><div class="tabs" id="tabs"></div><div class="dxb"><div class="dxl" id="dxl"></div><div class="dxr" id="dxr"></div></div></div>`}
+function dxTree(node,path,a){
+  return Object.entries(node).map(([k,v])=>{const key=path.concat(k).join('>'),open=DXOPEN[key];let inner='';
+    if(open)inner=Array.isArray(v)?v.map(t=>`<div class="tst ${a.sel.includes(t)?'picked':''}" data-t="${esc(t)}"><span>${esc(t)}</span><span class="addb">${a.sel.includes(t)?'✓ Added':'+Add'}</span></div>`).join(''):`<div style="margin-left:14px">${dxTree(v,path.concat(k),a)}</div>`;
+    return `<div><div class="grp" data-g="${esc(key)}"><i>${open?'−':'+'}</i>${esc(k)}</div>${inner}</div>`}).join('')}
+function dxInit(q,a){
+  a.sel=a.sel||[];const tree=testTree(q),cats=Object.keys(tree),FLAT=flatTests(tree);DXTAB=cats[0];DXOPEN={};
+  const lab=t=>FLAT[t]?FLAT[t].slice(1).join(' > '):'';
+  const draw=()=>{const st=$('#dxl').scrollTop;
+    $('#tabs').innerHTML=cats.map(c=>`<div class="tab ${c===DXTAB?'on':''}" data-c="${esc(c)}">${esc(c)}</div>`).join('');
+    $('#dxl').innerHTML=dxTree(tree[DXTAB],[DXTAB],a);$('#dxl').scrollTop=st;
+    const grp={};a.sel.forEach(t=>{const l=lab(t)||'Other';(grp[l]=grp[l]||[]).push(t)});
+    $('#dxr').innerHTML=(a.sel.length?Object.entries(grp).map(([l,ts])=>`<div class="sgrp"><span class="sleg">${esc(l)}</span>${ts.map(t=>`<div class="added"><span>${esc(t)}</span><span class="x" data-r="${esc(t)}">⊗</span></div>`).join('')}</div>`).join(''):'<div class="noitems">No Items Added</div>')+
+      `<div class="stat" style="margin-top:8px">${a.sel.length} of ${q.max_select||'any number'} selected</div><div class="warn" id="wn"></div>`};
+  $('#tabs').onclick=e=>{const t=e.target.closest('.tab');if(t){DXTAB=t.dataset.c;$('#dxl').scrollTop=0;draw()}};
+  $('#dxl').onclick=e=>{const g=e.target.closest('.grp');if(g){DXOPEN[g.dataset.g]=!DXOPEN[g.dataset.g];draw();return}
+    const t=e.target.closest('.tst');if(!t)return;const v=t.dataset.t;
+    if(a.sel.includes(v))a.sel=a.sel.filter(x=>x!==v);
+    else if(q.max_select&&a.sel.length>=q.max_select){draw();$('#wn').textContent='You cannot select more than '+q.max_select+' tests.';return}
+    else a.sel.push(v);save();draw()};
+  $('#dxr').onclick=e=>{const r=e.target.dataset.r;if(r){a.sel=a.sel.filter(x=>x!==r);save();draw()}};
+  draw();
+}
+
+/* ---------- modals ---------- */
+function modal(html){closeModal();const d=document.createElement('div');d.className='modal-bg';d.id='mb';
+  d.innerHTML=`<div class="modal">${html}</div>`;d.onclick=e=>{if(e.target===d)closeModal()};document.body.appendChild(d)}
+function closeModal(){const m=$('#mb');if(m)m.remove()}
+function abbr(){modal(`<h2>ABBREVIATIONS<span class="x" onclick="closeModal()">✕</span></h2><div style="padding:12px"><table class="t">${DATA.lists.abbreviations.map(x=>`<tr><td><b>${esc(x[0])}</b></td><td>${esc(x[1])}</td></tr>`).join('')}</table></div>`)}
+function secGroups(){const g={};paper.questions.forEach((q,i)=>{(g[q.type]=g[q.type]||[]).push(i)});return g}
+function clockStr(ms){const s=Math.floor(ms/1000);return [Math.floor(s/3600),Math.floor(s/60)%60,s%60].map(x=>String(x).padStart(2,'0')).join(':')}
+function dash(){
+  const n=paper.questions.length,ans=paper.questions.filter((q,i)=>isAns(i)).length,fl=Object.values(S.flags).filter(Boolean).length;
+  const g=secGroups();
+  modal(`<h2>ASSESSMENT DASHBOARD<span class="x" onclick="closeModal()">✕</span></h2><div class="dsh"><div class="a">${
+    Object.entries(g).map(([t,idx])=>`<b style="font-size:12px">${TNAME[t]}</b><div>${idx.map(i=>`<span class="qn ${isAns(i)?'ans':''} ${i===S.idx?'cur':''} ${S.flags[paper.questions[i].id]?'fl':''}" onclick="closeModal();showQ(${i})">${i+1}</span>`).join('')}</div>`).join('<div style="height:6px"></div>')}</div>
+  <div class="b"><div class="box"><h5>CLOCK</h5><div class="lg"><span>Current Time</span><span id="ck1"></span></div><div class="lg"><span>Elapsed Time</span><span id="ck2"></span></div></div>
+  <div class="box"><h5>ICON LEGEND</h5><div class="lg"><span>Answered</span><span class="sq" style="background:#000"></span><span>${ans}/${n}</span></div>
+  <div class="lg"><span>Not Answered</span><span class="sq"></span><span>${n-ans}/${n}</span></div>
+  <div class="lg"><span>Mark for Review</span><span class="sq"><span style="position:absolute;right:0;top:0;border-top:10px solid #f59a00;border-left:10px solid transparent"></span></span><span>${fl}/${n}</span></div>
+  <div class="lg"><span>Current Question</span><span class="sq" style="background:#7fd3ef"></span><span></span></div></div>
+  <div class="box"><h5>EXIT</h5><button class="endb" onclick="closeModal();summary()">⎋ END ASSESSMENT</button> <button class="endb" style="background:#d6ecf3;color:#0f6f86" onclick="completeLater()">⏸ COMPLETE LATER</button></div></div></div>`);
+  const tick=()=>{if(!$('#ck1'))return;$('#ck1').textContent=new Date().toLocaleTimeString('en-GB');$('#ck2').textContent=clockStr(Date.now()-S.start);setTimeout(tick,1000)};tick();
+}
+function completeLater(){closeModal();save();view='home';goHome()}
+/* calculator */
+function calc(){
+  if($('#calc'))return;const c=document.createElement('div');c.className='calc';c.id='calc';
+  c.innerHTML=`<div class="t" id="ct"><span>Calculator</span><span style="cursor:pointer;color:#888" onclick="$('#calc').remove()">✕</span></div><div class="scr" id="cs"></div><div class="k">
+  <button class="c" data-k="C">C</button><button class="bk" data-k="B">⌫</button><button class="o" data-k="S">√</button><button class="o" data-k="/">÷</button>
+  ${['7','8','9','*','4','5','6','-','1','2','3','+'].map(k=>`<button class="${'*-+'.includes(k)?'o':''}" data-k="${k}">${k==='*'?'×':k==='-'?'−':k}</button>`).join('')}
+  <button style="grid-column:span 2" data-k="0">0</button><button data-k=".">.</button><button class="eq" data-k="=">=</button></div>`;
+  document.body.appendChild(c);let e='';const scr=$('#cs');
+  c.onclick=ev=>{const k=ev.target.dataset.k;if(!k)return;
+    if(k==='C')e='';else if(k==='B')e=e.slice(0,-1);
+    else if(k==='S'){try{e=String(Math.sqrt(Function('return '+(e||'0'))()))}catch(x){e='Error'}}
+    else if(k==='='){if(/^[0-9+\-*/. ]+$/.test(e)){try{const r=Function('return '+e)();e=String(Math.round(r*1e10)/1e10)}catch(x){e='Error'}}}
+    else{if(e==='Error')e='';e+=k}scr.textContent=e.replace(/\*/g,'×').replace(/\//g,'÷')};
+  const t=$('#ct');let dx,dy,drag=false;t.onmousedown=ev=>{drag=true;dx=ev.clientX-c.offsetLeft;dy=ev.clientY-c.offsetTop};
+  document.addEventListener('mousemove',ev=>{if(drag){c.style.left=(ev.clientX-dx)+'px';c.style.top=(ev.clientY-dy)+'px'}});
+  document.addEventListener('mouseup',()=>drag=false);
+}
+
+/* ---------- summary / end ---------- */
+function summary(){
+  closeModal();const g=secGroups();const n=paper.questions.length;
+  const rows=Object.entries(g).map(([t,idx])=>{const an=idx.filter(isAns).length,fl=idx.filter(i=>S.flags[paper.questions[i].id]).length;
+    return `<tr><td><span class="secb" style="background:${COL[t]}">${TNAME[t]}</span></td><td style="text-align:left">${idx.map(i=>`<span class="qn ${isAns(i)?'ans':''} ${S.flags[paper.questions[i].id]?'fl':''}" onclick="showQ(${i})">${i+1}</span>`).join('')}</td><td>${an}</td><td>${idx.length-an}</td><td>${fl}</td></tr>`}).join('');
+  const tAn=paper.questions.filter((q,i)=>isAns(i)).length;
+  $('#app').innerHTML=`<div class="card"><div style="display:flex;justify-content:space-between;align-items:center"><h2 style="margin:0;font-weight:normal">Summary</h2>
+  <div style="display:flex;gap:6px;align-items:center"><span class="ib" style="width:auto;padding:0 10px;font-weight:bold;color:#0f6f86" id="sc">00:00:00</span><span class="ib" onclick="dash()"><svg viewBox="0 0 24 24"><path d="M3 5h18v3H3zM3 11h18v3H3zM3 17h18v3H3z"/></svg></span></div>
+  <button class="btn red" onclick="endAssessment()">END ASSESSMENT</button></div>
+  <table class="t sum" style="margin-top:12px"><tr><th>Sections</th><th style="text-align:left">NO. of Questions</th><th>Answered</th><th>Not Answered</th><th>Mark for Review</th></tr>${rows}
+  <tr><td><b>Total</b></td><td style="text-align:left"><b>NO. of Questions = ${n}</b></td><td><span class="qn ans">${tAn}</span></td><td><span class="qn">${n-tAn}</span></td><td><span class="qn fl">${Object.values(S.flags).filter(Boolean).length}</span></td></tr></table></div>`;
+  stopTimer();const t=()=>{if(!$('#sc'))return;$('#sc').textContent=clockStr(Date.now()-S.start);timer=setTimeout(t,1000)};t();
+}
+function endAssessment(){
+  const left=paper.questions.filter((q,i)=>!isAns(i)).length;
+  if(!confirm(left?`${left} question(s) are unanswered. End the assessment?`:'End the assessment?'))return;
+  S.end=Date.now();const sc=scoreAll();
+  const rec={paperId:paper.id,title:paper.title,start:S.start,end:S.end,answers:S.answers,score:sc.got,max:sc.max,pct:Math.round(100*sc.got/(sc.max||1))};
+  fetch('/api/attempt',{method:'POST',body:JSON.stringify(rec)}).then(()=>fetch('/api/data')).then(r=>r.json()).then(d=>{DATA=d});
+  DATA.attempts.push(rec);localStorage.removeItem('pa_'+paper.id);results();
+}
+
+/* ---------- scoring ---------- */
+function scoreQ(q,a){
+  a=a||{};let got=0,detail={};
+  if(q.type==='diagnosis'){const ok=(a.sel||[]).filter(t=>q.correct.includes(t));got=Math.min(ok.length,q.marks);detail={ok}}
+  else if(q.type==='freetext'){got=null}
+  else if(q.type==='prescribing'){const rows=[];
+    q.criteria.forEach(c=>{const v=a[c.field]||'';const hit=c.accepted.some(x=>norm(x)===norm(v));if(hit)got+=c.marks;rows.push({c,v,hit})});detail={rows}}
+  else if(q.type==='review'){const mA=q.marks_A||1,mB=q.marks_B||1;
+    ['A','B'].forEach(k=>{const right=q.correct[k]||[],m=(k==='A'?mA:mB);
+      const hits=(a[k]||[]).filter(i=>right.includes(i)).length,wrong=(a[k]||[]).filter(i=>!right.includes(i)).length;
+      if(right.length)got+=Math.max(0,(hits*(m/right.length))-(wrong?0:0))});
+    got=Math.min(got,q.marks);}
+  return {got,detail};
+}
+function scoreAll(){let got=0,max=0;paper.questions.forEach(q=>{max+=q.marks;const s=scoreQ(q,S.answers[q.id]);if(s.got!=null)got+=s.got});return{got,max}}
+
+/* ---------- results ---------- */
+function results(){
+  stopTimer();view='results';setNav(null);let got=0,max=0;const g=secGroups();
+  const rows=Object.entries(g).map(([t,idx])=>{let sg=0,sm=0,free=false;
+    idx.forEach(i=>{const q=paper.questions[i];sm+=q.marks;const s=scoreQ(q,S.answers[q.id]);if(s.got==null)free=true;else sg+=s.got});
+    got+=sg;max+=sm;
+    return `<tr><td><span class="secb" style="background:${COL[t]}">${TNAME[t]}</span></td><td style="text-align:left">${idx.map(i=>{const q=paper.questions[i],s=scoreQ(q,S.answers[q.id]);
+      const cls=s.got==null?'':s.got>=q.marks?'res-ok':s.got>0?'res-part':'res-bad';return `<span class="qn ${cls}" onclick="resQ(${i})">${i+1}</span>`}).join('')}</td>
+      <td>${Math.round(sg*10)/10} / ${sm}${free?' <small>(free text self-marked)</small>':''}</td></tr>`}).join('');
+  $('#app').innerHTML=`<div class="card"><h2 style="margin:0 0 6px">Results – ${esc(paper.title)}</h2>
+  <p>Score (excluding free-text, which you self-mark): <b>${Math.round(got*10)/10}</b> / ${max} marks. Click a question number for full feedback and model answers.</p>
+  <table class="t sum"><tr><th>Section</th><th style="text-align:left">Questions</th><th>Marks</th></tr>${rows}</table>
+  <p><button class="btn" onclick="goHome()">BACK TO PRACTICE ASSESSMENTS</button> <button class="btn blue" onclick="resQ(0)">VIEW FEEDBACK</button></p></div>`;
+}
+function resQ(i){
+  const q=paper.questions[i],a=S.answers[q.id]||{},s=scoreQ(q,a);const n=paper.questions.length;
+  let mine='',model='';
+  if(q.type==='diagnosis'){
+    const F=flatTests(testTree(q)),lab=t=>F[t]?F[t].slice(1).join(' -> ')+'  ':'';
+    mine=(a.sel||[]).map(t=>`<div class="item" style="${q.correct.includes(t)?'':'background:#fbdcdc'}"><span><small>${esc(lab(t))}</small><b>${esc(t)}</b></span><b>${q.correct.includes(t)?1:0}</b></div>`).join('')||'<i>No answer</i>';
+    model=q.correct.map(t=>`<div class="item"><span><small>${esc(lab(t))}</small><b>${esc(t)}</b></span><b>1</b></div>`).join('');
+  }else if(q.type==='freetext'){
+    mine=`<div class="mod" style="white-space:pre-wrap">${esc(a.text||'(no answer)')}</div>`;
+    model=`<div class="mod">${esc(q.model_answer)}</div><b>Mark points (self-mark)</b>${(q.mark_points||[]).map((p,k)=>`<label class="mod" style="display:block"><input type="checkbox" onchange="selfMark(this)"> ${esc(p)}</label>`).join('')}<div id="selfm" class="stat"><b>Self-marked: 0 / ${q.mark_points?q.mark_points.length:q.marks}</b></div>`;
+  }else if(q.type==='prescribing'){
+    mine=s.detail.rows.map(r=>`<div class="item" style="${r.hit?'background:#d3e8cb':'background:#fbdcdc'}"><span><b>${esc(r.c.field)}</b>: ${esc(r.v||'(blank)')}</span><b>${r.hit?r.c.marks:0}</b></div>`).join('');
+    model=q.criteria.map(c=>`<div class="item"><span><b>${esc(c.field)}</b>: ${esc(c.accepted.join('  /  '))}</span><b>${c.marks}</b></div>`).join('');
+  }else if(q.type==='review'){
+    const nm=k=>(a[k]||[]).map(i=>q.prescriptions[i].medicine);
+    mine=['A','B'].map(k=>`<div class="item"><span><b>${k}</b>: ${esc(nm(k).join(', ')||'(none)')}</span></div>`).join('');
+    model=['A','B'].map(k=>`<div class="item"><span><b>${k}</b>: ${esc((q.correct[k]||[]).map(i=>q.prescriptions[i].medicine).join(', '))}</span><b>${k==='A'?(q.marks_A||1):(q.marks_B||1)}</b></div>`).join('');
+  }
+  $('#app').innerHTML=`<div class="card"><div class="hd"><div class="l"><span class="idtag">ID : ${esc(q.id)}</span><span class="badge" style="background:${COL[q.type]}">${TNAME[q.type]}</span><div><b>${s.got==null?'Self-marked':'Score '+(Math.round(s.got*10)/10)+'/'+q.marks+' marks'}</b></div></div>
+   <div class="right"><button class="btn grey" onclick="results()">SUMMARY</button>${i>0?`<button class="nav" onclick="resQ(${i-1})">←</button>`:''}${i<n-1?`<button class="nav" onclick="resQ(${i+1})">→</button>`:''}</div></div>
+   <div class="stem" style="margin-top:10px;flex:none">${q.stem_html}<p><b>${q.task_html||''}</b></p></div>
+   <div class="cols"><div class="panel" style="flex:1"><div class="yours"><span>Your Answer</span><span></span></div>${mine}</div>
+   <div class="panel" style="flex:1"><div class="correct"><span>Correct Answers: Marks</span><span></span></div>${model}</div></div>
+   ${q.feedback?`<div class="fb"><b>Feedback</b><br>${esc(q.feedback)}</div>`:''}</div>`;
+}
+function selfMark(){const b=document.querySelectorAll('#app label.mod input'),c=[...b].filter(x=>x.checked).length;$('#selfm').innerHTML=`<b>Self-marked: ${c} / ${b.length}</b>`}
+
+/* ---------- add questions ---------- */
+const TEMPLATES={
+ prescribing:{id:"MY-001",type:"prescribing",variant:"standard",marks:10,setting:"General Practice",stem_html:"<b>Situation</b><p>You are a Foundation doctor...</p>",task_html:"Prescribe...",criteria:[{field:"medicine",accepted:["amoxicillin 500 mg capsules"],marks:4},{field:"dose",accepted:["500 mg","1 capsule"],marks:2},{field:"route",accepted:["oral (PO)"],marks:1},{field:"frequency",accepted:["three times daily"],marks:2},{field:"duration",accepted:["5 days"],marks:1}],feedback:"Why this is the answer..."},
+ fluid:{id:"MY-002",type:"prescribing",variant:"fluid",marks:6,setting:"Hospital Fluid",stem_html:"<b>Situation</b><p>...</p>",task_html:"Prescribe a fluid bolus.",criteria:[{field:"fluid",accepted:["sodium chloride 0.9%"],marks:3},{field:"volume",accepted:["500 mL"],marks:2},{field:"duration",accepted:["15 minutes"],marks:1}],feedback:""},
+ freetext:{id:"MY-003",type:"freetext",marks:4,stem_html:"<b>Situation</b><p>...</p>",task_html:"Explain your reasoning.",mark_points:["Point 1","Point 2"],model_answer:"Model answer...",feedback:""},
+ review:{id:"MY-004",type:"review",marks:4,stem_html:"<b>Situation</b><p>...</p>",task_html:"<b>Question A</b><br>...<br><br><b>Question B</b><br>...",prescriptions:[{medicine:"ramipril 5 mg capsules",dose:"5 mg",route:"oral (PO)",frequency:"once daily"},{medicine:"ibuprofen 400 mg tablets",dose:"400 mg",route:"oral (PO)",frequency:"three times daily"}],correct:{A:[0],B:[1]},marks_A:2,marks_B:2,feedback:""},
+ diagnosis:{id:"MY-005",type:"diagnosis",marks:4,stem_html:"<b>Situation</b><p>...</p>",task_html:"Select the FOUR most appropriate tests.",max_select:4,correct:["U&E (urea and electrolytes)","Liver function tests","C-reactive protein","Full blood count"],feedback:""}
+};
+let FM={};
+function critStd(){return [{field:'medicine',accepted:'',marks:4},{field:'dose',accepted:'',marks:2},{field:'route',accepted:'',marks:1},{field:'frequency',accepted:'',marks:2},{field:'duration',accepted:'',marks:1}]}
+function critFluid(){return [{field:'fluid',accepted:'',marks:3},{field:'volume',accepted:'',marks:2},{field:'duration',accepted:'',marks:1}]}
+function paraHTML(txt){
+  return (txt||'').split(/\n\s*\n/).map(b=>{b=b.trim();if(!b)return'';const ls=b.split('\n');
+    if(ls.every(l=>l.trim().startsWith('|')))return '<table class="pt">'+ls.map(l=>'<tr>'+l.trim().replace(/^\||\|$/g,'').split('|').map(c=>'<td>'+esc(c.trim())+'</td>').join('')+'</tr>').join('')+'</table>';
+    return '<p>'+ls.map(l=>/^#\s+/.test(l)?'<b>'+esc(l.replace(/^#\s+/,''))+'</b>':esc(l)).join('<br>').replace(/<\/b><br>/g,'</b>')+'</p>'}).join('')}
+function ptHTML(n,d,p){return (n||d||p)?`<b>Patient Details</b><table class="pt"><tr><td>Name</td><td>${esc(n)}</td></tr><tr><td>Date of birth</td><td>${esc(d)}</td></tr><tr><td>Patient Number</td><td>${esc(p)}</td></tr></table>`:''}
+let EDIT=null;
+function newFM(){return {type:'prescribing',variant:'standard',crit:critStd(),rx:[{medicine:'',dose:'',route:'',frequency:'',A:false,B:false}],correctTests:[],ma:'',points:'',max:4,mA:2,mB:2}}
+function goAdd(){
+  if(S&&view==='exam'&&!confirm('Leave this assessment? Your answers are autosaved.'))return;
+  stopTimer();view='add';setNav('add');EDIT=null;FM=newFM();addView('form');
+}
+function addView(mode){
+  $('#app').innerHTML=`<div class="addwrap"><div class="side" id="side"></div><div class="card" style="flex:1;min-width:0;margin:0"><h2 style="margin-top:0;color:#124f6b">${EDIT?'Editing '+esc(EDIT.qid):'Add a question'}</h2>
+  <div class="tabs" style="justify-content:flex-start"><div class="tab ${mode==='form'?'on':''}" onclick="collect();addView('form')">Form</div><div class="tab ${mode==='paste'?'on':''}" onclick="addView('paste')">Paste import</div><div class="tab ${mode==='json'?'on':''}" onclick="addView('json')">Advanced (JSON)</div></div>
+  <div id="am0"></div></div></div>`;
+  mode==='form'?formUI():mode==='paste'?pasteUI():jsonUI();listQ();
+}
+function newQ(){EDIT=null;FM=newFM();addView('form');window.scrollTo(0,0)}
+function findQ(pid,qid){const p=DATA.papers.find(x=>x.id===pid);return p&&p.questions.find(x=>x.id===qid)}
+function editQ(pid,qid,dup){
+  const q=findQ(pid,qid);if(!q)return;EDIT=dup?null:{pid,qid};
+  if(q._src){
+    FM=JSON.parse(JSON.stringify(q._src.fm));addView('form');
+    const v=(id,x)=>{if($(id))$(id).value=x==null?'':x};
+    $('#fp').value=pid;v('#fid',dup?q.id+'-copy':q.id);v('#fset',q.setting);v('#fmk',q.marks);v('#fsit',q._src.sit);v('#fpn',q._src.pn);v('#fpd',q._src.pd);v('#fpm',q._src.pm);v('#fbody',q._src.body);v('#ftask',q._src.task);v('#ffb',q.feedback);
+    if(EDIT)$('#fp').disabled=true;
+  }else{
+    addView('json');$('#qj').value=JSON.stringify(q,null,2);$('#pp').value=pid;if(EDIT)$('#pp').disabled=true;
+    $('#am').innerHTML='<small>This question was written as JSON, so it opens here.</small>';
+  }
+  window.scrollTo(0,0);
+}
+function paperOpts(){return DATA.papers.map(p=>`<option value="${p.id}">${esc(p.title)}</option>`).join('')+'<option value="">+ New paper…</option>'}
+function formUI(){
+  const nextId='MY-'+String(1+DATA.papers.reduce((n,p)=>n+p.questions.length,0)).padStart(3,'0');
+  $('#am0').innerHTML=`<p>Type a question in plain text. Blank line = new paragraph, a line starting with <code>#</code> = bold heading, lines starting with <code>|</code> make a table (e.g. <code>| Hb | 98 g/L |</code>).</p>
+  <div class="grid2"><div><label><b>Add to paper</b></label><select class="txt" id="fp">${paperOpts()}</select></div>
+  <div id="fnp" style="display:none"><label><b>New paper title</b></label><input class="txt" id="fnpt" value="My practice paper"></div>
+  <div><label><b>Question type</b></label><select class="txt" id="ft"><option value="prescribing">Prescribing</option><option value="diagnosis">Request tests</option><option value="freetext">Free text</option><option value="review">Prescription review</option></select></div>
+  <div><label><b>Question ID</b></label><input class="txt" id="fid" value="${nextId}"></div>
+  <div><label><b>Setting</b> (optional, e.g. General Practice)</label><input class="txt" id="fset"></div>
+  <div><label><b>Total marks</b></label><input class="txt" id="fmk" type="number" value="10"></div></div>
+  <div class="sect">1. QUESTION TEXT</div>
+  <label><b>Situation</b></label><textarea class="txt" id="fsit" style="height:50px"></textarea>
+  <div class="grid2"><div><label>Patient name</label><input class="txt" id="fpn"></div><div><label>Date of birth</label><input class="txt" id="fpd"></div><div><label>Patient number</label><input class="txt" id="fpm"></div></div>
+  <label><b>History / examination / investigations</b></label><textarea class="txt" id="fbody" style="height:180px"></textarea>
+  <label><b>Task shown to the candidate</b></label><textarea class="txt" id="ftask" style="height:60px"></textarea>
+  <div class="sect">2. ANSWER AND MARKING</div>
+  <div id="fts"></div>
+  <div class="sect">3. FEEDBACK</div>
+  <label><b>Feedback (shown in results)</b></label><textarea class="txt" id="ffb" style="height:60px"></textarea>
+  <div class="actbar"><button class="btn" onclick="saveForm()">${EDIT?'SAVE CHANGES':'SAVE QUESTION'}</button>
+  ${EDIT?`<button class="btn blue" onclick="editQ('${EDIT.pid}','${esc(EDIT.qid)}',true)">DUPLICATE</button><button class="btn grey" onclick="delQ('${EDIT.pid}','${esc(EDIT.qid)}')">DELETE</button>`:`<button class="btn blue" onclick="saveForm(true)">SAVE &amp; START BLANK</button>`}
+  <span id="am"></span></div>`;
+  $('#fp').onchange=()=>{$('#fnp').style.display=$('#fp').value?'none':'block';try{localStorage.pa_lastpaper=$('#fp').value}catch(e){}};
+  try{const lp=localStorage.pa_lastpaper;if(lp&&!EDIT&&DATA.papers.some(p=>p.id===lp))$('#fp').value=lp}catch(e){}
+  $('#ft').onchange=e=>{collect();FM.type=e.target.value;typeUI()};
+  typeUI();
+}
+function typeUI(){
+  const t=FM.type,box=$('#fts');$('#ft').value=t;
+  if(t==='diagnosis'){
+    box.innerHTML=`<label><b>Maximum tests the candidate may select</b></label><input class="txt" id="fmax" type="number" value="${FM.max||4}" style="width:120px">
+    <label><b>Correct tests (1 mark each)</b> <small>– search the full test catalogue</small></label><div id="fpick"></div><div id="fchips"></div>`;pick();chips();
+  }else if(t==='freetext'){
+    box.innerHTML=`<label><b>Model answer</b></label><textarea class="txt" id="fma" style="height:90px">${esc(FM.ma||'')}</textarea>
+    <label><b>Mark points</b> <small>(one per line, used for self-marking)</small></label><textarea class="txt" id="fmp" style="height:90px">${esc(FM.points||'')}</textarea>`;
+  }else if(t==='prescribing'){
+    box.innerHTML=`<label><b>Form type</b></label><select class="txt" id="fvar" style="width:300px"><option value="standard" ${FM.variant==='fluid'?'':'selected'}>Standard (medicine, dose, route, frequency, duration)</option><option value="fluid" ${FM.variant==='fluid'?'selected':''}>IV fluid (fluid, volume, duration)</option></select>
+    <label><b>Marking criteria</b> <small>– accepted answers separated by | and written exactly as in the autocomplete list</small></label>
+    <table class="rv">${FM.crit.map((c,i)=>`<tr><td style="width:90px"><b>${c.field}</b></td><td><input class="txt cr-a" data-i="${i}" value="${esc(c.accepted)}" placeholder="accepted answer(s)"></td><td style="width:70px"><input class="txt cr-m" data-i="${i}" type="number" value="${c.marks}"></td></tr>`).join('')}</table>`;
+    $('#fvar').onchange=e=>{collect();FM.variant=e.target.value;FM.crit=FM.variant==='fluid'?critFluid():critStd();typeUI()};
+  }else{
+    box.innerHTML=`<label><b>Current prescriptions</b> <small>– tick the correct answer(s) for part A and part B</small></label><table class="rv"><tr><th>Medicine</th><th>Dose</th><th>Route</th><th>Frequency</th><th>A</th><th>B</th><th></th></tr>
+    ${FM.rx.map((r,i)=>`<tr><td><input class="txt rx" data-f="medicine" data-i="${i}" value="${esc(r.medicine)}"></td><td><input class="txt rx" data-f="dose" data-i="${i}" value="${esc(r.dose)}"></td><td><input class="txt rx" data-f="route" data-i="${i}" value="${esc(r.route)}"></td><td><input class="txt rx" data-f="frequency" data-i="${i}" value="${esc(r.frequency)}"></td>
+    <td><input type="checkbox" class="rxc" data-c="A" data-i="${i}" ${r.A?'checked':''}></td><td><input type="checkbox" class="rxc" data-c="B" data-i="${i}" ${r.B?'checked':''}></td><td><button class="btn grey" onclick="rxDel(${i})">×</button></td></tr>`).join('')}</table>
+    <p><button class="btn blue" onclick="rxAdd()">+ Add medicine</button></p>
+    <div class="grid2"><div><label><b>Marks for part A</b></label><input class="txt" id="fmA" type="number" value="${FM.mA||2}"></div><div><label><b>Marks for part B</b></label><input class="txt" id="fmB" type="number" value="${FM.mB||2}"></div></div>`;
+  }
+}
+function rxAdd(){collect();FM.rx.push({medicine:'',dose:'',route:'',frequency:'',A:false,B:false});typeUI()}
+function rxDel(i){collect();FM.rx.splice(i,1);if(!FM.rx.length)FM.rx.push({medicine:'',dose:'',route:'',frequency:'',A:false,B:false});typeUI()}
+function pick(){const names=Object.keys(flatTests(DATA.lists.test_catalogue));
+  const o={list:names,min:2,placeholder:'Type 2+ letters, e.g. "full blood" or "CT head"',onChange:v=>{
+    if(v&&!FM.correctTests.includes(v)){FM.correctTests.push(v);chips();$('#fmk').value=FM.correctTests.length}setTimeout(()=>ac($('#fpick'),o),0)}};
+  ac($('#fpick'),o)}
+function chips(){const F=flatTests(DATA.lists.test_catalogue);$('#fchips').innerHTML=FM.correctTests.map((t,i)=>`<span class="chip" onclick="rmChip(${i})" title="${esc((F[t]||[]).join(' > '))}">${esc(t)} ✕</span>`).join('')||'<small>None chosen yet</small>'}
+function rmChip(i){FM.correctTests.splice(i,1);chips();$('#fmk').value=FM.correctTests.length}
+function collect(){
+  const g=id=>$(id)?$(id).value:'';
+  if(FM.type==='diagnosis'&&$('#fmax'))FM.max=+g('#fmax');
+  if(FM.type==='freetext'&&$('#fma')){FM.ma=g('#fma');FM.points=g('#fmp')}
+  if(FM.type==='prescribing'&&document.querySelector('.cr-a')){document.querySelectorAll('.cr-a').forEach(e=>FM.crit[+e.dataset.i].accepted=e.value);document.querySelectorAll('.cr-m').forEach(e=>FM.crit[+e.dataset.i].marks=+e.value)}
+  if(FM.type==='review'&&document.querySelector('.rx')){document.querySelectorAll('.rx').forEach(e=>FM.rx[+e.dataset.i][e.dataset.f]=e.value);document.querySelectorAll('.rxc').forEach(e=>FM.rx[+e.dataset.i][e.dataset.c]=e.checked);if($('#fmA')){FM.mA=+g('#fmA');FM.mB=+g('#fmB')}}
+}
+async function saveForm(blank){
+  collect();const t=FM.type,err=m=>{$('#am').innerHTML='<span class="warn">'+esc(m)+'</span>';return};
+  const sit=$('#fsit').value.trim();
+  const q={id:$('#fid').value.trim(),type:t,marks:+$('#fmk').value,
+    stem_html:(sit?'<b>Situation</b>'+paraHTML(sit):'')+ptHTML($('#fpn').value,$('#fpd').value,$('#fpm').value)+paraHTML($('#fbody').value),
+    task_html:paraHTML($('#ftask').value),feedback:$('#ffb').value,
+    _src:{sit:$('#fsit').value,pn:$('#fpn').value,pd:$('#fpd').value,pm:$('#fpm').value,body:$('#fbody').value,task:$('#ftask').value,fm:JSON.parse(JSON.stringify(FM))}};
+  if(!q.id)return err('Add a question ID');if(!sit&&!$('#fbody').value.trim())return err('Add some question text');
+  if($('#fset').value.trim())q.setting=$('#fset').value.trim();
+  if(t==='diagnosis'){if(!FM.correctTests.length)return err('Add at least one correct test');q.max_select=FM.max||FM.correctTests.length;q.correct=FM.correctTests.slice()}
+  if(t==='freetext'){if(!FM.ma.trim())return err('Add a model answer');q.model_answer=FM.ma;q.mark_points=FM.points.split('\n').map(x=>x.trim()).filter(Boolean)}
+  if(t==='prescribing'){q.variant=FM.variant||'standard';
+    q.criteria=FM.crit.filter(c=>c.accepted.trim()).map(c=>({field:c.field,accepted:c.accepted.split('|').map(x=>x.trim()).filter(Boolean),marks:c.marks}));
+    if(!q.criteria.length)return err('Add at least one accepted answer');q.marks=q.criteria.reduce((s,c)=>s+c.marks,0)}
+  if(t==='review'){const rows=FM.rx.filter(r=>r.medicine.trim());if(!rows.length)return err('Add at least one medicine');
+    q.prescriptions=rows.map(r=>({medicine:r.medicine,dose:r.dose,route:r.route,frequency:r.frequency}));
+    q.correct={A:[],B:[]};rows.forEach((r,i)=>{if(r.A)q.correct.A.push(i);if(r.B)q.correct.B.push(i)});
+    q.marks_A=FM.mA;q.marks_B=FM.mB;q.marks=FM.mA+FM.mB}
+  const pid=EDIT?EDIT.pid:$('#fp').value;
+  const r=await fetch('/api/add',{method:'POST',body:JSON.stringify({question:q,paperId:pid,replaceId:EDIT?EDIT.qid:null,newPaperTitle:$('#fnpt')?$('#fnpt').value:''})});
+  const j=await r.json();if(!r.ok)return err(j.error);
+  await load();
+  if(EDIT){EDIT.qid=q.id;listQ();$('#am').innerHTML='<b style="color:#0a8f4d">Changes saved.</b>';return}
+  try{localStorage.pa_lastpaper=j.paperId}catch(e){}
+  if(blank===true){const nid=q.id.replace(/\d+$/,m=>String(+m+1).padStart(m.length,'0'));FM=newFM();addView('form');$('#fp').value=j.paperId;$('#fid').value=nid;$('#am').innerHTML='<b style="color:#0a8f4d">Saved '+esc(q.id)+'.</b> Ready for the next one.';window.scrollTo(0,0);return}
+  listQ();$('#am').innerHTML='<b style="color:#0a8f4d">Saved.</b> Use the next ID for another question.';
+  $('#fid').value=q.id.replace(/\d+$/,m=>String(+m+1).padStart(m.length,'0'));
+}
+const PASTE_HELP=`@type: request tests
+@id: M1
+@setting: Hospital ward
+@situation: Your own wording of the scenario.
+@patient: Name | 01/01/1960 | 123456
+@text:
+# History
+Free text. Blank line = new paragraph.
+
+| Hb | 98 g/L |
+@task: Request the TWO most appropriate tests.
+@correct:
+CT pulmonary angiogram
+D-dimer
+@max: 4
+@feedback: Why these are right.
+---
+@type: prescribing
+@id: M2
+@situation: GP surgery.
+@text: Details...
+@task: Prescribe a suitable antibiotic.
+@medicine: nitrofurantoin 100 mg modified-release capsules = 4
+@dose: 100 mg = 2
+@route: oral (PO) = 1
+@frequency: twice daily | 12 hourly = 2
+@duration: 3 days = 1
+---
+@type: fluid
+@id: M3
+@fluid: sodium chloride 0.9% | Hartmann's solution = 3
+@volume: 500 mL = 2
+@duration: 15 minutes = 1
+---
+@type: free text
+@id: M4
+@model: Model answer text
+@points:
+First mark point
+Second mark point
+---
+@type: review
+@id: M5
+@rx:
+ramipril 5 mg capsules | 5 mg | oral (PO) | once daily | A
+ibuprofen 400 mg tablets | 400 mg | oral (PO) | three times daily | B
+@marksA: 2
+@marksB: 2`;
+function pasteUI(){
+  $('#am0').innerHTML=`<p>Paste your own questions here as plain text and they are converted for you. Separate questions with a line containing only <code>---</code>. Each part starts with <code>@name:</code>; text after it (including later lines) belongs to that part. For prescribing, write <code>@medicine: accepted answer | another accepted answer = marks</code>. For review, each <code>@rx</code> line is <code>medicine | dose | route | frequency | A</code> (use A, B or A B for the correct parts). Test names are matched to the test list.</p>
+  <div class="grid2"><div><label><b>Add to paper</b></label><select class="txt" id="pp"><option value="">+ New paper…</option>${DATA.papers.map(p=>`<option value="${p.id}">${esc(p.title)}</option>`).join('')}</select></div><div id="np"><label><b>New paper title</b></label><input class="txt" id="npt" value="Mock paper"></div></div>
+  <label style="display:block;margin-top:6px"><input type="checkbox" id="prep"> Replace existing questions that have the same ID (use this to re-import after fixing a typo)</label>
+  <label style="display:block;margin-top:8px"><b>Your questions</b> <a href="#" onclick="$('#pt').value=PASTE_HELP;return false">(insert example)</a></label>
+  <textarea class="txt" id="pt" style="height:380px;font-family:monospace"></textarea>
+  <div class="actbar"><button class="btn" onclick="pasteImport()">IMPORT QUESTIONS</button> <button class="btn blue" onclick="pasteImport(true)">CHECK ONLY (don't save)</button> <span id="am"></span></div>`;
+  $('#pp').onchange=()=>$('#np').style.display=$('#pp').value?'none':'block';
+}
+function parseBlock(txt,F,low){
+  const f={},order=[];let cur=null;
+  txt.split('\n').forEach(l=>{const m=l.match(/^@(\w+)\s*:\s?(.*)$/);if(m){cur=m[1].toLowerCase();f[cur]=m[2];order.push(cur)}else if(cur)f[cur]+='\n'+l});
+  Object.keys(f).forEach(k=>f[k]=f[k].replace(/^\n+|\s+$/g,''));
+  const warns=[],id=(f.id||'').trim();if(!id)throw new Error('missing @id');
+  let t=(f.type||'').toLowerCase().replace(/[^a-z]/g,'');
+  t=t.startsWith('request')||t.startsWith('diag')?'diagnosis':t.startsWith('free')?'freetext':t.startsWith('rev')||t.startsWith('presrev')?'review':t.startsWith('fluid')?'fluid':t.startsWith('presc')?'prescribing':'';
+  if(!t)throw new Error(id+': unknown @type');
+  const pt=(f.patient||'').split('|').map(x=>x.trim());
+  const q={id,type:t==='fluid'?'prescribing':t,marks:0,
+    stem_html:(f.situation?'<b>Situation</b>'+paraHTML(f.situation):'')+(f.patient?ptHTML(pt[0],pt[1],pt[2]):'')+paraHTML(f.text||''),
+    task_html:paraHTML(f.task||''),feedback:f.feedback||''};
+  if(f.setting)q.setting=f.setting;
+  const lines=k=>(f[k]||'').split('\n').map(x=>x.trim()).filter(Boolean);
+  if(t==='diagnosis'){
+    q.correct=lines('correct').map(n=>{const key=n.toLowerCase(),norm=x=>x.toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
+      let hit=low[key];if(!hit){const c=Object.keys(low).filter(k=>norm(k)===norm(key));if(c.length===1)hit=low[c[0]]}
+      if(!hit){const c=Object.keys(low).filter(k=>norm(k).includes(norm(key)));if(c.length===1){hit=low[c[0]];warns.push(id+': "'+n+'" matched to "'+hit+'" - check this is right')}}if(!hit)warns.push(id+': test not found in list: "'+n+'"');return hit||n});
+    if(!q.correct.length)throw new Error(id+': no @correct tests');q.max_select=+f.max||q.correct.length;q.marks=q.correct.length}
+  else if(t==='freetext'){if(!f.model)throw new Error(id+': missing @model');q.model_answer=f.model;q.mark_points=lines('points');q.marks=+f.marks||q.mark_points.length||4}
+  else if(t==='review'){
+    const rows=lines('rx').map(l=>l.split('|').map(x=>x.trim()));if(!rows.length)throw new Error(id+': no @rx lines');
+    q.prescriptions=rows.map(r=>({medicine:r[0]||'',dose:r[1]||'',route:r[2]||'',frequency:r[3]||''}));
+    q.correct={A:[],B:[]};rows.forEach((r,i)=>{const w=(r[4]||'').toUpperCase();if(/A/.test(w))q.correct.A.push(i);if(/B/.test(w))q.correct.B.push(i)});
+    q.marks_A=+f.marksa||2;q.marks_B=+f.marksb||2;q.marks=q.marks_A+q.marks_B}
+  else{
+    q.variant=t==='fluid'?'fluid':'standard';
+    const fields=t==='fluid'?['fluid','volume','duration']:['medicine','dose','route','frequency','duration'];
+    q.criteria=fields.filter(k=>f[k]).map(k=>{const m=f[k].match(/^(.*?)(?:\s*=\s*(\d+))?\s*$/s);
+      return{field:k,accepted:m[1].split('|').map(x=>x.trim()).filter(Boolean),marks:+(m[2]||1)}});
+    if(!q.criteria.length)throw new Error(id+': no marking lines (@medicine, @dose...)');q.marks=q.criteria.reduce((a,c)=>a+c.marks,0)}
+  return {q,warns};
+}
+async function pasteImport(check){
+  const out=$('#am'),F=flatTests(DATA.lists.test_catalogue),low={};Object.keys(F).forEach(n=>low[n.toLowerCase()]=n);
+  const blocks=$('#pt').value.split(/^\s*---\s*$/m).map(b=>b.trim()).filter(Boolean);
+  if(!blocks.length){out.innerHTML='<span class="warn">Paste some questions first</span>';return}
+  let ok=0,msgs=[],pid=$('#pp').value;
+  for(const b of blocks){
+    try{const {q,warns}=parseBlock(b,F,low);msgs.push(...warns);
+      if(check===true){ok++;msgs.push(q.id+': '+q.type+(q.variant==='fluid'?' (fluid)':'')+', '+q.marks+' marks');continue}
+      const r=await fetch('/api/add',{method:'POST',body:JSON.stringify({question:q,paperId:pid,replaceId:$('#prep').checked?q.id:null,newPaperTitle:$('#npt')?$('#npt').value:''})});
+      const j=await r.json();if(!r.ok)throw new Error(q.id+': '+j.error);ok++;
+      if(!pid){pid=j.paperId;await load();$('#pp').innerHTML=paperOpts();$('#pp').value=pid;$('#np').style.display='none'}
+    }catch(e){msgs.push('<b>'+esc(e.message)+'</b>')}
+  }
+  if(check!==true){await load();listQ()}
+  out.innerHTML='<b style="color:#0a8f4d">'+ok+' of '+blocks.length+(check===true?' are valid (nothing saved).':' imported.')+'</b><br>'+msgs.map(m=>'<span class="warn">'+(m.startsWith('<b>')?m:esc(m))+'</span>').join('<br>');
+}
+function jsonUI(){
+  $('#am0').innerHTML=`<p>Pick a template, edit the JSON, choose a paper and save. Stems and tasks accept simple HTML.</p>
+  <div class="grid2"><div><label><b>Template</b></label><select class="txt" id="tp">${Object.keys(TEMPLATES).map(k=>`<option>${k}</option>`).join('')}</select></div>
+  <div><label><b>Add to paper</b></label><select class="txt" id="pp">${paperOpts()}</select></div></div>
+  <div id="np" style="display:none;margin-top:6px"><label><b>New paper title</b></label><input class="txt" id="npt" value="My practice paper"></div>
+  <label style="display:block;margin-top:10px"><b>Question JSON</b></label><textarea class="txt" id="qj" style="height:340px;font-family:monospace"></textarea>
+  <p><button class="btn" onclick="saveQ()">SAVE QUESTION</button> <span id="am"></span></p>`;
+  const fill=()=>$('#qj').value=JSON.stringify(TEMPLATES[$('#tp').value],null,2);
+  $('#tp').onchange=fill;if(!EDIT)fill();$('#pp').onchange=()=>$('#np').style.display=$('#pp').value?'none':'block';
+}
+function listQ(){const el=$('#side');if(!el)return;
+  el.innerHTML=`<button class="btn" style="width:100%" onclick="newQ()">+ NEW QUESTION</button>`+DATA.papers.map(p=>`<div class="ph">${esc(p.title)} <small>(${p.questions.length})</small></div>`+p.questions.map(q=>`<div class="qi ${EDIT&&EDIT.pid===p.id&&EDIT.qid===q.id?'on':''}" onclick="editQ('${p.id}','${esc(q.id)}')">${esc(q.id)}<small>${TNAME[q.type]} · ${q.marks} marks</small></div>`).join('')).join('')}
+async function delQ(pid,qid){if(!confirm('Delete question '+qid+'?'))return;await fetch('/api/delete',{method:'POST',body:JSON.stringify({paperId:pid,questionId:qid})});await load();EDIT=null;FM=newFM();addView('form')}
+async function saveQ(){
+  let q;try{q=JSON.parse($('#qj').value)}catch(e){$('#am').innerHTML='<span class="warn">Invalid JSON: '+esc(e.message)+'</span>';return}
+  const r=await fetch('/api/add',{method:'POST',body:JSON.stringify({question:q,paperId:EDIT?EDIT.pid:$('#pp').value,replaceId:EDIT?EDIT.qid:null,newPaperTitle:$('#npt')?$('#npt').value:''})});
+  const j=await r.json();if(!r.ok){$('#am').innerHTML='<span class="warn">'+esc(j.error)+'</span>';return}
+  await load();if(EDIT)EDIT.qid=q.id;$('#am').innerHTML='<b style="color:#0a8f4d">Saved.</b> '+(EDIT?'':'Change the id for the next question.');listQ();
+}
+
+load().then(goHome);
+</script><div style="max-width:1100px;margin:24px auto;padding:0 16px;font:12px/1.5 Arial,sans-serif;color:#556">Unofficial student revision tool with original practice questions. Not affiliated with, or endorsed by, any assessment body. Questions and model answers may contain errors: always check doses and guidance against the BNF and local protocols. Your answers are saved only in this browser.</div></body></html>
