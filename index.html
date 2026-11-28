@@ -323,24 +323,35 @@ function revForm(q,a){
     a[c]=a[c].filter(x=>x!==i);if(e.target.checked)a[c].push(i);save()};
 }
 let DXTAB=null,DXOPEN={};
-function flatTests(tree,path,out){path=path||[];out=out||{};
-  Object.entries(tree).forEach(([k,v])=>{if(Array.isArray(v))v.forEach(t=>{out[t]=path.concat(k)});else flatTests(v,path.concat(k),out)});return out}
+const CATCACHE=new WeakMap();
+function lbl(k){return k.replace(/ \[[^\]]*\](?: #\d+)?$/,'')}
+function normNode(n){if(Array.isArray(n))return n.map(x=>typeof x==='string'?x:{g:x.g,c:normNode(x.c)});
+  return Object.entries(n).map(([k,v])=>({g:k,c:normNode(v)}))}
+/* A test that appears more than once (e.g. Abdomen under X-ray, CT, MRI) is stored with its group so each is a separate choice */
+function prep(raw){if(CATCACHE.has(raw))return CATCACHE.get(raw);
+  const tabs=Object.keys(raw),norm={},cnt={},used={},flat={},tree={};tabs.forEach(t=>norm[t]=normNode(raw[t]));
+  const count=n=>n.forEach(x=>{if(typeof x==='string')cnt[x]=(cnt[x]||0)+1;else count(x.c)});tabs.forEach(t=>count(norm[t]));
+  const ann=(n,path)=>n.map(x=>{if(typeof x!=='string')return{g:x.g,c:ann(x.c,path.concat(x.g))};
+    let k=cnt[x]>1?x+' ['+path[path.length-1]+']':x;if(used[k]){used[k]++;k+=' #'+used[k]}else used[k]=1;flat[k]=path;return{k,l:x}});
+  tabs.forEach(t=>tree[t]=ann(norm[t],[t]));const r={tabs,tree,flat};CATCACHE.set(raw,r);return r}
+function flatTests(raw){return prep(raw).flat}
 function testTree(q){return q.tests||DATA.lists.test_catalogue}
 function dxBody(q,a){
   return `<div class="stem" style="margin-top:10px;flex:none">${stemH(q)}<p><b>${q.task_html||''}</b></p></div><div class="dx"><div class="tabs" id="tabs"></div><div class="dxb"><div class="dxl" id="dxl"></div><div class="dxr" id="dxr"></div></div></div>
   ${q.info_prompt?`<div class="dx" style="margin-top:10px;padding:10px"><label><b>${esc(q.info_prompt)}</b> <small>(${q.info_marks||0} mark${(q.info_marks||0)===1?'':'s'})</small></label><textarea class="ans" id="dxinfo" style="min-height:90px"></textarea></div>`:''}`}
-function dxTree(node,path,a){
-  return Object.entries(node).map(([k,v])=>{const key=path.concat(k).join('>'),open=DXOPEN[key];let inner='';
-    if(open)inner=Array.isArray(v)?v.map(t=>`<div class="tst ${a.sel.includes(t)?'picked':''}" data-t="${esc(t)}"><span>${esc(t)}</span><span class="addb">${a.sel.includes(t)?'✓ Added':'+Add'}</span></div>`).join(''):`<div style="margin-left:14px">${dxTree(v,path.concat(k),a)}</div>`;
-    return `<div><div class="grp" data-g="${esc(key)}"><i>${open?'−':'+'}</i>${esc(k)}</div>${inner}</div>`}).join('')}
+function dxTree(nodes,path,a){
+  return nodes.map(x=>{
+    if(x.k!==undefined){const on=a.sel.includes(x.k);return `<div class="tst ${on?'picked':''}" data-t="${esc(x.k)}"><span>${esc(x.l)}</span><span class="addb">${on?'✓ Added':'+Add'}</span></div>`}
+    const key=path.concat(x.g).join('>'),open=DXOPEN[key];
+    return `<div><div class="grp" data-g="${esc(key)}"><i>${open?'−':'+'}</i>${esc(x.g)}</div>${open?`<div style="margin-left:14px">${dxTree(x.c,path.concat(x.g),a)}</div>`:''}</div>`}).join('')}
 function dxInit(q,a){
-  a.sel=a.sel||[];const tree=testTree(q),cats=Object.keys(tree),FLAT=flatTests(tree);DXTAB=cats[0];DXOPEN={};
+  a.sel=a.sel||[];const P=prep(testTree(q)),cats=P.tabs,FLAT=P.flat;DXTAB=cats[0];DXOPEN={};
   const lab=t=>FLAT[t]?FLAT[t].slice(1).join(' > '):'';
   const draw=()=>{const st=$('#dxl').scrollTop;
     $('#tabs').innerHTML=cats.map(c=>`<div class="tab ${c===DXTAB?'on':''}" data-c="${esc(c)}">${esc(c)}</div>`).join('');
-    $('#dxl').innerHTML=dxTree(tree[DXTAB],[DXTAB],a);$('#dxl').scrollTop=st;
+    $('#dxl').innerHTML=dxTree(P.tree[DXTAB],[DXTAB],a);$('#dxl').scrollTop=st;
     const grp={};a.sel.forEach(t=>{const l=lab(t)||'Other';(grp[l]=grp[l]||[]).push(t)});
-    $('#dxr').innerHTML=(a.sel.length?Object.entries(grp).map(([l,ts])=>`<div class="sgrp"><span class="sleg">${esc(l)}</span>${ts.map(t=>`<div class="added"><span>${esc(t)}</span><span class="x" data-r="${esc(t)}">⊗</span></div>`).join('')}</div>`).join(''):'<div class="noitems">No Items Added</div>')+
+    $('#dxr').innerHTML=(a.sel.length?Object.entries(grp).map(([l,ts])=>`<div class="sgrp"><span class="sleg">${esc(l)}</span>${ts.map(t=>`<div class="added"><span>${esc(lbl(t))}</span><span class="x" data-r="${esc(t)}">⊗</span></div>`).join('')}</div>`).join(''):'<div class="noitems">No Items Added</div>')+
       `<div class="stat" style="margin-top:8px">${a.sel.length} of ${q.max_select||'any number'} selected</div><div class="warn" id="wn"></div>`};
   $('#tabs').onclick=e=>{const t=e.target.closest('.tab');if(t){DXTAB=t.dataset.c;$('#dxl').scrollTop=0;draw()}};
   $('#dxl').onclick=e=>{const g=e.target.closest('.grp');if(g){DXOPEN[g.dataset.g]=!DXOPEN[g.dataset.g];draw();return}
@@ -450,8 +461,8 @@ function resQ(i){
   let mine='',model='';
   if(q.type==='diagnosis'){
     const F=flatTests(testTree(q)),lab=t=>F[t]?F[t].slice(1).join(' -> ')+'  ':'';
-    mine=(a.sel||[]).map(t=>`<div class="item" style="${q.correct.includes(t)?'':'background:#fbdcdc'}"><span><small>${esc(lab(t))}</small><b>${esc(t)}</b></span><b>${q.correct.includes(t)?1:0}</b></div>`).join('')||'<i>No answer</i>';
-    model=q.correct.map(t=>`<div class="item"><span><small>${esc(lab(t))}</small><b>${esc(t)}</b></span><b>1</b></div>`).join('');
+    mine=(a.sel||[]).map(t=>`<div class="item" style="${q.correct.includes(t)?'':'background:#fbdcdc'}"><span><small>${esc(lab(t))}</small><b>${esc(lbl(t))}</b></span><b>${q.correct.includes(t)?1:0}</b></div>`).join('')||'<i>No answer</i>';
+    model=q.correct.map(t=>`<div class="item"><span><small>${esc(lab(t))}</small><b>${esc(lbl(t))}</b></span><b>1</b></div>`).join('');
   }else if(q.type==='form'){
     mine=q.fields.map(f=>{const v=(a.f||{})[f.id]||'';const hit=f.kind==='select'&&f.correct?v===f.correct:null;
       return `<div class="item" style="display:block;${hit===null?'':hit?'background:#d3e8cb':'background:#fbdcdc'}"><b>${esc(f.label)}</b><div style="white-space:pre-wrap">${esc(v||'(blank)')}</div></div>`}).join('');
@@ -486,7 +497,7 @@ const TEMPLATES={
  fluid:{id:"MY-002",type:"prescribing",variant:"fluid",marks:6,setting:"Hospital Fluid",stem_html:"<b>Situation</b><p>...</p>",task_html:"Prescribe a fluid bolus.",criteria:[{field:"fluid",accepted:["sodium chloride 0.9%"],marks:3},{field:"volume",accepted:["500 mL"],marks:2},{field:"duration",accepted:["15 minutes"],marks:1}],feedback:""},
  freetext:{id:"MY-003",type:"freetext",marks:4,stem_html:"<b>Situation</b><p>...</p>",task_html:"Explain your reasoning.",mark_points:["Point 1","Point 2"],model_answer:"Model answer...",feedback:""},
  review:{id:"MY-004",type:"review",marks:4,stem_html:"<b>Situation</b><p>...</p>",task_html:"<b>Question A</b><br>...<br><br><b>Question B</b><br>...",prescriptions:[{medicine:"ramipril 5 mg capsules",dose:"5 mg",route:"oral (PO)",frequency:"once daily"},{medicine:"ibuprofen 400 mg tablets",dose:"400 mg",route:"oral (PO)",frequency:"three times daily"}],correct:{A:[0],B:[1]},marks_A:2,marks_B:2,feedback:""},
- diagnosis:{id:"MY-005",type:"diagnosis",marks:4,stem_html:"<b>Situation</b><p>...</p>",task_html:"Select the FOUR most appropriate tests.",max_select:4,correct:["U&E (urea and electrolytes)","Liver function tests","C-reactive protein","Full blood count"],feedback:""}
+ diagnosis:{id:"MY-005",type:"diagnosis",marks:4,stem_html:"<b>Situation</b><p>...</p>",task_html:"Select the FOUR most appropriate tests.",max_select:4,correct:["U&E (Urea and Electrolytes)","Liver Function Test","C-reactive protein (CRP)","Full Blood Count"],feedback:""}
 };
 let FM={};
 function critStd(){return [{field:'medicine',accepted:'',marks:4},{field:'dose',accepted:'',marks:2},{field:'route',accepted:'',marks:1},{field:'frequency',accepted:'',marks:2},{field:'duration',accepted:'',marks:1}]}
@@ -735,7 +746,8 @@ function parseBlock(txt,F,low){
   if(t==='diagnosis'){
     q.correct=lines('correct').map(n=>{const key=n.toLowerCase(),norm=x=>x.toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
       let hit=low[key];if(!hit){const c=Object.keys(low).filter(k=>norm(k)===norm(key));if(c.length===1)hit=low[c[0]]}
-      if(!hit){const c=Object.keys(low).filter(k=>norm(k).includes(norm(key)));if(c.length===1){hit=low[c[0]];warns.push(id+': "'+n+'" matched to "'+hit+'" - check this is right')}}if(!hit)warns.push(id+': test not found in list: "'+n+'"');return hit||n});
+      let amb=false;if(!hit){const c=Object.keys(low).filter(k=>norm(lbl(k))===norm(key));if(c.length===1)hit=low[c[0]];else if(c.length>1){amb=true;warns.push(id+': "'+n+'" appears in more than one place - use one of: '+c.map(k=>low[k]).join('; '))}}
+      if(!hit&&!amb){const c=Object.keys(low).filter(k=>norm(k).includes(norm(key)));if(c.length===1){hit=low[c[0]];warns.push(id+': "'+n+'" matched to "'+hit+'" - check this is right')}}if(!hit&&!amb)warns.push(id+': test not found in list: "'+n+'"');return hit||n});
     if(!q.correct.length)throw new Error(id+': no @correct tests');q.max_select=+f.max||q.correct.length;q.marks=q.correct.length;
     if(f.info){q.info_prompt=f.info;q.info_marks=+f.infomarks||2;q.info_model=f.infomodel||'';q.info_points=lines('infopoints');q.marks+=q.info_marks}}
   else if(t==='freetext'){if(!f.model)throw new Error(id+': missing @model');q.model_answer=f.model;q.mark_points=lines('points');q.marks=+f.marks||q.mark_points.length||4}

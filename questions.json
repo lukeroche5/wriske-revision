@@ -15,9 +15,9 @@
      "stem_html": "<b>Situation</b><p>You are a Foundation doctor in the medical assessment unit.</p><b>Patient Details</b><table class=\"pt\"><tr><td>Name</td><td>Example Patient</td></tr><tr><td>Date of birth</td><td>19/01/1979</td></tr><tr><td>Patient Number</td><td>0000 000 001</td></tr></table><b>History</b><p>Sudden right-sided pleuritic chest pain and breathlessness for 6 hours. Long-haul flight 10 days ago, swollen right calf, takes the combined oral contraceptive pill.</p><b>Examination</b><table class=\"pt\"><tr><td>Pulse</td><td>110 beats per minute</td></tr><tr><td>Respiratory rate</td><td>24 per minute</td></tr><tr><td>Oxygen saturation</td><td>91% on air</td></tr></table>",
      "task_html": "Part 1: Request the THREE most appropriate tests.<br>Part 2: Write the clinical information you would include on the request.",
      "correct": [
-      "CT pulmonary angiogram",
-      "Chest X-ray (PA)",
-      "U&E (urea and electrolytes)"
+      "Pulmonary Angiogram",
+      "Chest [Plain X-Ray]",
+      "U&E (Urea and Electrolytes)"
      ],
      "info_prompt": "Clinical information for the radiologist and laboratory",
      "info_marks": 2,
