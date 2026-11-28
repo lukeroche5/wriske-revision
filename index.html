@@ -13,7 +13,7 @@ window.fetch=async function(u,o){
 </script><meta charset="utf-8"><title>Wriske Revision</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
-:root{--teal:#17829a;--banner:#bdeaf6;--page:#f0f0f0;--stem:#f5fcff;--panel:#ebebeb;--next:#5bc0de;--c-diag:#c53bb8;--c-free:#ff6a00;--c-pres:#00a651;--c-rev:#1a5bc4}
+:root{--teal:#17829a;--banner:#bdeaf6;--page:#f0f0f0;--stem:#f5fcff;--panel:#ebebeb;--next:#5bc0de;--c-diag:#c53bb8;--c-free:#ff6a00;--c-pres:#00a651;--c-rev:#1a5bc4;--c-form:#7a3fb0}
 *{box-sizing:border-box}
 body{margin:0;background:var(--page);font-family:Verdana,Geneva,sans-serif;font-size:13px;color:#222}
 body.big{font-size:16px}
@@ -147,6 +147,9 @@ input.txt,select.txt,textarea.txt{width:100%;padding:6px;border:1px solid #bbb;f
 .actbar{position:sticky;bottom:0;background:#f1f6fa;padding:8px;border-top:2px solid #124f6b;margin-top:12px}
 .sect{font-weight:bold;color:#fff;background:#124f6b;padding:4px 8px;margin:16px 0 6px;font-size:13px}
 @media(max-width:900px){.addwrap{flex-direction:column}.side{position:static;flex:none;width:100%;max-height:200px}}
+.secgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:12px;margin-top:10px}
+.sec{border:1px solid #c9d6df;border-left:5px solid var(--teal);background:#fff;padding:10px 12px;border-radius:3px}
+.sec .sh{font-weight:bold;color:#124f6b;font-size:16px}.sec p{margin:6px 0;font-size:13px;color:#445}.sec small{color:#667;display:block;margin-bottom:8px}
 </style></head><body>
 <header class="top"><div class="in"><div class="logo">WRISKE<br>REVISION</div>
 <nav><a id="nav-home" onclick="goHome()">HOME</a></nav></div></header>
@@ -156,6 +159,10 @@ const $=(s,r=document)=>r.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const COL={diagnosis:'var(--c-diag)',freetext:'var(--c-free)',prescribing:'var(--c-pres)',review:'var(--c-rev)'};
 const TNAME={diagnosis:'Request Tests',freetext:'Free Text',prescribing:'Prescribing',review:'Prescription Review'};
+const gk=q=>q.type==='form'?'form:'+(q.label||'Written form'):q.type;
+const tn=k=>String(k).startsWith('form:')?k.slice(5):TNAME[k];
+const cl=k=>String(k).startsWith('form:')?'var(--c-form)':COL[k];
+const stemH=q=>q.stem_html+(q.image?`<p><img src="${q.image}" style="max-width:100%;border:1px solid #999"></p>`:'');
 let DATA=null, paper=null, S=null, view='home', timer=null;
 
 async function load(){const r=await fetch('/api/data');DATA=await r.json();}
@@ -167,15 +174,15 @@ function stopTimer(){if(timer){clearInterval(timer);timer=null}}
 function goHome(){
   if(S&&view==='exam'&&!confirm('Leave this assessment? Your answers are autosaved and can be resumed.'))return;
   stopTimer();view='home';setNav('home');
-  const rows=DATA.papers.map(p=>{
+  const cards=DATA.papers.map(p=>{
     const last=[...DATA.attempts].reverse().find(a=>a.paperId===p.id);
-    const sv=localStorage.getItem('pa_'+p.id);
-    return `<tr><td><b>${esc(p.title)}</b></td><td>${esc(p.intro||'')}<br><small>${p.questions.length} questions</small></td>
-    <td><button class="btn" onclick="intro('${p.id}')">${sv?'RESUME / START':'START TEST'} ▶</button></td>
-    <td>${last?`<button class="btn blue" onclick="showLast('${p.id}')">RESULTS (${last.pct}%)</button>`:'—'}</td></tr>`}).join('');
-  $('#app').innerHTML=`<div class="home card"><h2>Practice assessments</h2>
-  <p>Formative practice in the style of an online prescribing assessment. Answers are scored against the model answers in each question, and you get feedback when you end the assessment.</p>
-  <table class="t"><tr><th>Paper</th><th>Description</th><th>Test</th><th>Results</th></tr>${rows}</table></div>`;
+    const sv=localStorage.getItem('pa_'+p.id),n=p.questions.length;
+    return `<div class="sec"><div class="sh">${esc(p.title)}</div><p>${esc(p.intro||'')}</p>
+    <small>${n?n+' question'+(n>1?'s':''):'No questions yet'}</small>
+    ${n?`<button class="btn" onclick="intro('${p.id}')">${sv?'RESUME / START':'START'} ▶</button>`:''}${last?` <button class="btn blue" onclick="showLast('${p.id}')">RESULTS (${last.pct}%)</button>`:''}</div>`}).join('');
+  $('#app').innerHTML=`<div class="home card"><h2>Practice sections</h2>
+  <p>Choose a type of written clinical skill to practise. Each section holds questions in that style. Answers are scored against the model answers, and you get feedback when you end the practice.</p>
+  <div class="secgrid">${cards}</div></div>`;
 }
 function showLast(pid){
   const a=[...DATA.attempts].reverse().find(x=>x.paperId===pid);
@@ -202,7 +209,8 @@ function save(){if(S&&paper)localStorage.setItem('pa_'+paper.id,JSON.stringify({
 
 /* ---------- helpers: answered ---------- */
 function isAns(i){const q=paper.questions[i],a=S.answers[q.id];if(!a)return false;
-  if(q.type==='diagnosis')return (a.sel||[]).length>0;
+  if(q.type==='diagnosis')return (a.sel||[]).length>0||(a.info||'').trim().length>0;
+  if(q.type==='form')return Object.values(a.f||{}).some(v=>String(v).trim());
   if(q.type==='freetext')return (a.text||'').trim().length>0;
   if(q.type==='prescribing')return !!(a.medicine||a.fluid);
   if(q.type==='review')return (a.A||[]).length+(a.B||[]).length>0;return false}
@@ -236,7 +244,7 @@ function showQ(i){
   const a=S.answers[q.id]=S.answers[q.id]||{};
   const n=paper.questions.length;
   const head=`<div class="banner" id="bn">You must click 'Exit' and leave the practice assessment properly before your answers will be scored<span class="x" onclick="$('#bn').remove()">×</span></div>
-  <div class="card"><div class="hd"><div class="l"><span class="idtag">ID : ${esc(q.id)}</span><span class="badge" style="background:${COL[q.type]}">${TNAME[q.type]}</span>
+  <div class="card"><div class="hd"><div class="l"><span class="idtag">ID : ${esc(q.id)}</span><span class="badge" style="background:${cl(gk(q))}">${tn(gk(q))}</span>
    <div>${q.setting?`<span class="setting">${esc(q.setting)}</span>`:''}<b>${q.marks} marks</b></div></div>
    <div class="tools">
     <div class="ib" title="Abbreviations" onclick="abbr()"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M7 14l5-5 5 5" stroke="#fff" stroke-width="2" fill="none"/></svg></div>
@@ -251,7 +259,7 @@ function showQ(i){
   let body='';
   if(q.type==='diagnosis')body=dxBody(q,a);
   else{
-    body=`<div class="cols"><div class="lc"><div class="stem">${q.stem_html}${q.type==='freetext'?`<p><b>${q.task_html||''}</b></p>`:''}</div>
+    body=`<div class="cols"><div class="lc"><div class="stem">${stemH(q)}${q.type==='freetext'?`<p><b>${q.task_html||''}</b></p>`:''}</div>
     ${q.type!=='freetext'&&q.task_html?`<div class="task">${q.task_html}</div>`:''}</div><div class="panel" id="pn"></div></div>`;
   }
   $('#app').innerHTML=head+body+'</div>';
@@ -261,8 +269,18 @@ function showQ(i){
     t.oninput=()=>{a.text=t.value;save()};
   }else if(q.type==='prescribing'){q.variant==='fluid'?fluidForm(q,a):presForm(q,a)}
   else if(q.type==='review')revForm(q,a);
+  else if(q.type==='form')formForm(q,a);
   else dxInit(q,a);
   window.scrollTo(0,0);
+}
+function formForm(q,a){
+  a.f=a.f||{};
+  $('#pn').innerHTML='<h4>Answer</h4>'+q.fields.map(f=>{const v=a.f[f.id]||'';let inp;
+    if(f.kind==='select')inp=`<select class="txt" data-f="${esc(f.id)}"><option value="">Select…</option>${(f.options||[]).map(o=>`<option ${o===v?'selected':''}>${esc(o)}</option>`).join('')}</select>`;
+    else if(f.kind==='text')inp=`<input class="txt" data-f="${esc(f.id)}" value="${esc(v)}">`;
+    else inp=`<textarea class="ans" style="min-height:110px" data-f="${esc(f.id)}">${esc(v)}</textarea>`;
+    return `<div style="margin-bottom:10px"><label><b>${esc(f.label)}</b>${f.marks?` <small>(${f.marks} mark${f.marks>1?'s':''})</small>`:''}</label>${inp}</div>`}).join('');
+  $('#pn').querySelectorAll('[data-f]').forEach(el=>{el.oninput=el.onchange=()=>{a.f[el.dataset.f]=el.value;save()}});
 }
 function go(d){const n=paper.questions.length,i=S.idx+d;if(i>=n)return summary();if(i<0)return;showQ(i)}
 function toggleDD(e){e.stopPropagation();const d=$('#dd');d.style.display=d.style.display==='none'?'block':'none';
@@ -309,7 +327,8 @@ function flatTests(tree,path,out){path=path||[];out=out||{};
   Object.entries(tree).forEach(([k,v])=>{if(Array.isArray(v))v.forEach(t=>{out[t]=path.concat(k)});else flatTests(v,path.concat(k),out)});return out}
 function testTree(q){return q.tests||DATA.lists.test_catalogue}
 function dxBody(q,a){
-  return `<div class="stem" style="margin-top:10px;flex:none">${q.stem_html}<p><b>${q.task_html||''}</b></p></div><div class="dx"><div class="tabs" id="tabs"></div><div class="dxb"><div class="dxl" id="dxl"></div><div class="dxr" id="dxr"></div></div></div>`}
+  return `<div class="stem" style="margin-top:10px;flex:none">${stemH(q)}<p><b>${q.task_html||''}</b></p></div><div class="dx"><div class="tabs" id="tabs"></div><div class="dxb"><div class="dxl" id="dxl"></div><div class="dxr" id="dxr"></div></div></div>
+  ${q.info_prompt?`<div class="dx" style="margin-top:10px;padding:10px"><label><b>${esc(q.info_prompt)}</b> <small>(${q.info_marks||0} mark${(q.info_marks||0)===1?'':'s'})</small></label><textarea class="ans" id="dxinfo" style="min-height:90px"></textarea></div>`:''}`}
 function dxTree(node,path,a){
   return Object.entries(node).map(([k,v])=>{const key=path.concat(k).join('>'),open=DXOPEN[key];let inner='';
     if(open)inner=Array.isArray(v)?v.map(t=>`<div class="tst ${a.sel.includes(t)?'picked':''}" data-t="${esc(t)}"><span>${esc(t)}</span><span class="addb">${a.sel.includes(t)?'✓ Added':'+Add'}</span></div>`).join(''):`<div style="margin-left:14px">${dxTree(v,path.concat(k),a)}</div>`;
@@ -331,6 +350,7 @@ function dxInit(q,a){
     else a.sel.push(v);save();draw()};
   $('#dxr').onclick=e=>{const r=e.target.dataset.r;if(r){a.sel=a.sel.filter(x=>x!==r);save();draw()}};
   draw();
+  const ti=$('#dxinfo');if(ti){ti.value=a.info||'';ti.oninput=()=>{a.info=ti.value;save()}}
 }
 
 /* ---------- modals ---------- */
@@ -338,13 +358,13 @@ function modal(html){closeModal();const d=document.createElement('div');d.classN
   d.innerHTML=`<div class="modal">${html}</div>`;d.onclick=e=>{if(e.target===d)closeModal()};document.body.appendChild(d)}
 function closeModal(){const m=$('#mb');if(m)m.remove()}
 function abbr(){modal(`<h2>ABBREVIATIONS<span class="x" onclick="closeModal()">✕</span></h2><div style="padding:12px"><table class="t">${DATA.lists.abbreviations.map(x=>`<tr><td><b>${esc(x[0])}</b></td><td>${esc(x[1])}</td></tr>`).join('')}</table></div>`)}
-function secGroups(){const g={};paper.questions.forEach((q,i)=>{(g[q.type]=g[q.type]||[]).push(i)});return g}
+function secGroups(){const g={};paper.questions.forEach((q,i)=>{(g[gk(q)]=g[gk(q)]||[]).push(i)});return g}
 function clockStr(ms){const s=Math.floor(ms/1000);return [Math.floor(s/3600),Math.floor(s/60)%60,s%60].map(x=>String(x).padStart(2,'0')).join(':')}
 function dash(){
   const n=paper.questions.length,ans=paper.questions.filter((q,i)=>isAns(i)).length,fl=Object.values(S.flags).filter(Boolean).length;
   const g=secGroups();
   modal(`<h2>ASSESSMENT DASHBOARD<span class="x" onclick="closeModal()">✕</span></h2><div class="dsh"><div class="a">${
-    Object.entries(g).map(([t,idx])=>`<b style="font-size:12px">${TNAME[t]}</b><div>${idx.map(i=>`<span class="qn ${isAns(i)?'ans':''} ${i===S.idx?'cur':''} ${S.flags[paper.questions[i].id]?'fl':''}" onclick="closeModal();showQ(${i})">${i+1}</span>`).join('')}</div>`).join('<div style="height:6px"></div>')}</div>
+    Object.entries(g).map(([t,idx])=>`<b style="font-size:12px">${tn(t)}</b><div>${idx.map(i=>`<span class="qn ${isAns(i)?'ans':''} ${i===S.idx?'cur':''} ${S.flags[paper.questions[i].id]?'fl':''}" onclick="closeModal();showQ(${i})">${i+1}</span>`).join('')}</div>`).join('<div style="height:6px"></div>')}</div>
   <div class="b"><div class="box"><h5>CLOCK</h5><div class="lg"><span>Current Time</span><span id="ck1"></span></div><div class="lg"><span>Elapsed Time</span><span id="ck2"></span></div></div>
   <div class="box"><h5>ICON LEGEND</h5><div class="lg"><span>Answered</span><span class="sq" style="background:#000"></span><span>${ans}/${n}</span></div>
   <div class="lg"><span>Not Answered</span><span class="sq"></span><span>${n-ans}/${n}</span></div>
@@ -376,7 +396,7 @@ function calc(){
 function summary(){
   closeModal();const g=secGroups();const n=paper.questions.length;
   const rows=Object.entries(g).map(([t,idx])=>{const an=idx.filter(isAns).length,fl=idx.filter(i=>S.flags[paper.questions[i].id]).length;
-    return `<tr><td><span class="secb" style="background:${COL[t]}">${TNAME[t]}</span></td><td style="text-align:left">${idx.map(i=>`<span class="qn ${isAns(i)?'ans':''} ${S.flags[paper.questions[i].id]?'fl':''}" onclick="showQ(${i})">${i+1}</span>`).join('')}</td><td>${an}</td><td>${idx.length-an}</td><td>${fl}</td></tr>`}).join('');
+    return `<tr><td><span class="secb" style="background:${cl(t)}">${tn(t)}</span></td><td style="text-align:left">${idx.map(i=>`<span class="qn ${isAns(i)?'ans':''} ${S.flags[paper.questions[i].id]?'fl':''}" onclick="showQ(${i})">${i+1}</span>`).join('')}</td><td>${an}</td><td>${idx.length-an}</td><td>${fl}</td></tr>`}).join('');
   const tAn=paper.questions.filter((q,i)=>isAns(i)).length;
   $('#app').innerHTML=`<div class="card"><div style="display:flex;justify-content:space-between;align-items:center"><h2 style="margin:0;font-weight:normal">Summary</h2>
   <div style="display:flex;gap:6px;align-items:center"><span class="ib" style="width:auto;padding:0 10px;font-weight:bold;color:#0f6f86" id="sc">00:00:00</span><span class="ib" onclick="dash()"><svg viewBox="0 0 24 24"><path d="M3 5h18v3H3zM3 11h18v3H3zM3 17h18v3H3z"/></svg></span></div>
@@ -397,7 +417,8 @@ function endAssessment(){
 /* ---------- scoring ---------- */
 function scoreQ(q,a){
   a=a||{};let got=0,detail={};
-  if(q.type==='diagnosis'){const ok=(a.sel||[]).filter(t=>q.correct.includes(t));got=Math.min(ok.length,q.marks);detail={ok}}
+  if(q.type==='diagnosis'){const ok=(a.sel||[]).filter(t=>q.correct.includes(t));got=Math.min(ok.length,q.marks-(q.info_marks||0));detail={ok,free:!!q.info_prompt}}
+  else if(q.type==='form'){const f=a.f||{};q.fields.forEach(x=>{if(x.kind==='select'&&x.correct&&f[x.id]===x.correct)got+=(x.marks||1)});detail={free:q.fields.some(x=>x.kind!=='select')}}
   else if(q.type==='freetext'){got=null}
   else if(q.type==='prescribing'){const rows=[];
     q.criteria.forEach(c=>{const v=a[c.field]||'';const hit=c.accepted.some(x=>norm(x)===norm(v));if(hit)got+=c.marks;rows.push({c,v,hit})});detail={rows}}
@@ -414,10 +435,10 @@ function scoreAll(){let got=0,max=0;paper.questions.forEach(q=>{max+=q.marks;con
 function results(){
   stopTimer();view='results';setNav(null);let got=0,max=0;const g=secGroups();
   const rows=Object.entries(g).map(([t,idx])=>{let sg=0,sm=0,free=false;
-    idx.forEach(i=>{const q=paper.questions[i];sm+=q.marks;const s=scoreQ(q,S.answers[q.id]);if(s.got==null)free=true;else sg+=s.got});
+    idx.forEach(i=>{const q=paper.questions[i];sm+=q.marks;const s=scoreQ(q,S.answers[q.id]);if(s.got==null||(s.detail&&s.detail.free))free=true;if(s.got!=null)sg+=s.got});
     got+=sg;max+=sm;
-    return `<tr><td><span class="secb" style="background:${COL[t]}">${TNAME[t]}</span></td><td style="text-align:left">${idx.map(i=>{const q=paper.questions[i],s=scoreQ(q,S.answers[q.id]);
-      const cls=s.got==null?'':s.got>=q.marks?'res-ok':s.got>0?'res-part':'res-bad';return `<span class="qn ${cls}" onclick="resQ(${i})">${i+1}</span>`}).join('')}</td>
+    return `<tr><td><span class="secb" style="background:${cl(t)}">${tn(t)}</span></td><td style="text-align:left">${idx.map(i=>{const q=paper.questions[i],s=scoreQ(q,S.answers[q.id]);
+      const cls=(s.got==null||(s.detail&&s.detail.free))?'':s.got>=q.marks?'res-ok':s.got>0?'res-part':'res-bad';return `<span class="qn ${cls}" onclick="resQ(${i})">${i+1}</span>`}).join('')}</td>
       <td>${Math.round(sg*10)/10} / ${sm}${free?' <small>(free text self-marked)</small>':''}</td></tr>`}).join('');
   $('#app').innerHTML=`<div class="card"><h2 style="margin:0 0 6px">Results – ${esc(paper.title)}</h2>
   <p>Score (excluding free-text, which you self-mark): <b>${Math.round(got*10)/10}</b> / ${max} marks. Click a question number for full feedback and model answers.</p>
@@ -431,6 +452,10 @@ function resQ(i){
     const F=flatTests(testTree(q)),lab=t=>F[t]?F[t].slice(1).join(' -> ')+'  ':'';
     mine=(a.sel||[]).map(t=>`<div class="item" style="${q.correct.includes(t)?'':'background:#fbdcdc'}"><span><small>${esc(lab(t))}</small><b>${esc(t)}</b></span><b>${q.correct.includes(t)?1:0}</b></div>`).join('')||'<i>No answer</i>';
     model=q.correct.map(t=>`<div class="item"><span><small>${esc(lab(t))}</small><b>${esc(t)}</b></span><b>1</b></div>`).join('');
+  }else if(q.type==='form'){
+    mine=q.fields.map(f=>{const v=(a.f||{})[f.id]||'';const hit=f.kind==='select'&&f.correct?v===f.correct:null;
+      return `<div class="item" style="display:block;${hit===null?'':hit?'background:#d3e8cb':'background:#fbdcdc'}"><b>${esc(f.label)}</b><div style="white-space:pre-wrap">${esc(v||'(blank)')}</div></div>`}).join('');
+    model=q.fields.map(f=>`<div class="item" style="display:block"><b>${esc(f.label)}</b> <small>(${f.marks||0} mark${(f.marks||0)===1?'':'s'}${f.kind==='select'?'':', self-mark'})</small><div class="mod" style="white-space:pre-wrap">${esc(f.kind==='select'?(f.correct||''):(f.model||''))}</div>${f.kind==='select'?'':(f.points||[]).map(p=>`<label class="mod" style="display:block"><input type="checkbox" onchange="selfMark(this)"> ${esc(p)}</label>`).join('')}</div>`).join('')+`<div id="selfm" class="stat"><b>Self-marked: 0 / ${q.fields.filter(f=>f.kind!=='select').reduce((n,f)=>n+(f.points||[]).length,0)}</b></div>`;
   }else if(q.type==='freetext'){
     mine=`<div class="mod" style="white-space:pre-wrap">${esc(a.text||'(no answer)')}</div>`;
     model=`<div class="mod">${esc(q.model_answer)}</div><b>Mark points (self-mark)</b>${(q.mark_points||[]).map((p,k)=>`<label class="mod" style="display:block"><input type="checkbox" onchange="selfMark(this)"> ${esc(p)}</label>`).join('')}<div id="selfm" class="stat"><b>Self-marked: 0 / ${q.mark_points?q.mark_points.length:q.marks}</b></div>`;
@@ -442,9 +467,13 @@ function resQ(i){
     mine=['A','B'].map(k=>`<div class="item"><span><b>${k}</b>: ${esc(nm(k).join(', ')||'(none)')}</span></div>`).join('');
     model=['A','B'].map(k=>`<div class="item"><span><b>${k}</b>: ${esc((q.correct[k]||[]).map(i=>q.prescriptions[i].medicine).join(', '))}</span><b>${k==='A'?(q.marks_A||1):(q.marks_B||1)}</b></div>`).join('');
   }
-  $('#app').innerHTML=`<div class="card"><div class="hd"><div class="l"><span class="idtag">ID : ${esc(q.id)}</span><span class="badge" style="background:${COL[q.type]}">${TNAME[q.type]}</span><div><b>${s.got==null?'Self-marked':'Score '+(Math.round(s.got*10)/10)+'/'+q.marks+' marks'}</b></div></div>
+  if(q.type==='diagnosis'&&q.info_prompt){
+    mine+=`<div class="item" style="display:block"><b>${esc(q.info_prompt)}</b><div style="white-space:pre-wrap">${esc(a.info||'(blank)')}</div></div>`;
+    model+=`<div class="item" style="display:block"><b>${esc(q.info_prompt)}</b> <small>(${q.info_marks||0}, self-mark)</small><div class="mod" style="white-space:pre-wrap">${esc(q.info_model||'')}</div>${(q.info_points||[]).map(p=>`<label class="mod" style="display:block"><input type="checkbox" onchange="selfMark(this)"> ${esc(p)}</label>`).join('')}</div><div id="selfm" class="stat"><b>Self-marked: 0 / ${(q.info_points||[]).length}</b></div>`;
+  }
+  $('#app').innerHTML=`<div class="card"><div class="hd"><div class="l"><span class="idtag">ID : ${esc(q.id)}</span><span class="badge" style="background:${cl(gk(q))}">${tn(gk(q))}</span><div><b>${(s.got==null||(s.detail&&s.detail.free))?'Partly self-marked':'Score '+(Math.round(s.got*10)/10)+'/'+q.marks+' marks'}</b></div></div>
    <div class="right"><button class="btn grey" onclick="results()">SUMMARY</button>${i>0?`<button class="nav" onclick="resQ(${i-1})">←</button>`:''}${i<n-1?`<button class="nav" onclick="resQ(${i+1})">→</button>`:''}</div></div>
-   <div class="stem" style="margin-top:10px;flex:none">${q.stem_html}<p><b>${q.task_html||''}</b></p></div>
+   <div class="stem" style="margin-top:10px;flex:none">${stemH(q)}<p><b>${q.task_html||''}</b></p></div>
    <div class="cols"><div class="panel" style="flex:1"><div class="yours"><span>Your Answer</span><span></span></div>${mine}</div>
    <div class="panel" style="flex:1"><div class="correct"><span>Correct Answers: Marks</span><span></span></div>${model}</div></div>
    ${q.feedback?`<div class="fb"><b>Feedback</b><br>${esc(q.feedback)}</div>`:''}</div>`;
@@ -468,7 +497,7 @@ function paraHTML(txt){
     return '<p>'+ls.map(l=>/^#\s+/.test(l)?'<b>'+esc(l.replace(/^#\s+/,''))+'</b>':esc(l)).join('<br>').replace(/<\/b><br>/g,'</b>')+'</p>'}).join('')}
 function ptHTML(n,d,p){return (n||d||p)?`<b>Patient Details</b><table class="pt"><tr><td>Name</td><td>${esc(n)}</td></tr><tr><td>Date of birth</td><td>${esc(d)}</td></tr><tr><td>Patient Number</td><td>${esc(p)}</td></tr></table>`:''}
 let EDIT=null;
-function newFM(){return {type:'prescribing',variant:'standard',crit:critStd(),rx:[{medicine:'',dose:'',route:'',frequency:'',A:false,B:false}],correctTests:[],ma:'',points:'',max:4,mA:2,mB:2}}
+function newFM(){return {type:'prescribing',variant:'standard',crit:critStd(),rx:[{medicine:'',dose:'',route:'',frequency:'',A:false,B:false}],correctTests:[],ma:'',points:'',max:4,mA:2,mB:2,kind:'Written form',fields:[],image:'',info:{on:false,prompt:'Clinical information for the laboratory or radiologist',marks:2,model:'',points:''}}}
 function goAdd(){
   if(S&&view==='exam'&&!confirm('Leave this assessment? Your answers are autosaved.'))return;
   stopTimer();view='add';setNav('add');EDIT=null;FM=newFM();addView('form');
@@ -484,7 +513,7 @@ function findQ(pid,qid){const p=DATA.papers.find(x=>x.id===pid);return p&&p.ques
 function editQ(pid,qid,dup){
   const q=findQ(pid,qid);if(!q)return;EDIT=dup?null:{pid,qid};
   if(q._src){
-    FM=JSON.parse(JSON.stringify(q._src.fm));addView('form');
+    FM=JSON.parse(JSON.stringify(q._src.fm));FM.image=q.image||'';addView('form');
     const v=(id,x)=>{if($(id))$(id).value=x==null?'':x};
     $('#fp').value=pid;v('#fid',dup?q.id+'-copy':q.id);v('#fset',q.setting);v('#fmk',q.marks);v('#fsit',q._src.sit);v('#fpn',q._src.pn);v('#fpd',q._src.pd);v('#fpm',q._src.pm);v('#fbody',q._src.body);v('#ftask',q._src.task);v('#ffb',q.feedback);
     if(EDIT)$('#fp').disabled=true;
@@ -494,13 +523,13 @@ function editQ(pid,qid,dup){
   }
   window.scrollTo(0,0);
 }
-function paperOpts(){return DATA.papers.map(p=>`<option value="${p.id}">${esc(p.title)}</option>`).join('')+'<option value="">+ New paper…</option>'}
+function paperOpts(){return DATA.papers.map(p=>`<option value="${p.id}">${esc(p.title)}</option>`).join('')+'<option value="">+ New section…</option>'}
 function formUI(){
   const nextId='MY-'+String(1+DATA.papers.reduce((n,p)=>n+p.questions.length,0)).padStart(3,'0');
   $('#am0').innerHTML=`<p>Type a question in plain text. Blank line = new paragraph, a line starting with <code>#</code> = bold heading, lines starting with <code>|</code> make a table (e.g. <code>| Hb | 98 g/L |</code>).</p>
-  <div class="grid2"><div><label><b>Add to paper</b></label><select class="txt" id="fp">${paperOpts()}</select></div>
-  <div id="fnp" style="display:none"><label><b>New paper title</b></label><input class="txt" id="fnpt" value="My practice paper"></div>
-  <div><label><b>Question type</b></label><select class="txt" id="ft"><option value="prescribing">Prescribing</option><option value="diagnosis">Request tests</option><option value="freetext">Free text</option><option value="review">Prescription review</option></select></div>
+  <div class="grid2"><div><label><b>Add to section</b></label><select class="txt" id="fp">${paperOpts()}</select></div>
+  <div id="fnp" style="display:none"><label><b>New section title</b></label><input class="txt" id="fnpt" value="New section"></div>
+  <div><label><b>Question type</b></label><select class="txt" id="ft"><option value="prescribing">Prescribing</option><option value="diagnosis">Request tests</option><option value="freetext">Free text</option><option value="review">Prescription review</option><option value="form">Written form (incident report, discharge, notes, ECG/X-ray…)</option></select></div>
   <div><label><b>Question ID</b></label><input class="txt" id="fid" value="${nextId}"></div>
   <div><label><b>Setting</b> (optional, e.g. General Practice)</label><input class="txt" id="fset"></div>
   <div><label><b>Total marks</b></label><input class="txt" id="fmk" type="number" value="10"></div></div>
@@ -516,8 +545,9 @@ function formUI(){
   <div class="actbar"><button class="btn" onclick="saveForm()">${EDIT?'SAVE CHANGES':'SAVE QUESTION'}</button>
   ${EDIT?`<button class="btn blue" onclick="editQ('${EDIT.pid}','${esc(EDIT.qid)}',true)">DUPLICATE</button><button class="btn grey" onclick="delQ('${EDIT.pid}','${esc(EDIT.qid)}')">DELETE</button>`:`<button class="btn blue" onclick="saveForm(true)">SAVE &amp; START BLANK</button>`}
   <span id="am"></span></div>`;
-  $('#fp').onchange=()=>{$('#fnp').style.display=$('#fp').value?'none':'block';try{localStorage.pa_lastpaper=$('#fp').value}catch(e){}};
+  $('#fp').onchange=()=>{$('#fnp').style.display=$('#fp').value?'none':'block';{const sc=DATA.papers.find(p=>p.id===$('#fp').value);if(sc&&sc.default_type&&!EDIT&&FM.type!==sc.default_type){collect();FM.type=sc.default_type;typeUI()}}try{localStorage.pa_lastpaper=$('#fp').value}catch(e){}};
   try{const lp=localStorage.pa_lastpaper;if(lp&&!EDIT&&DATA.papers.some(p=>p.id===lp))$('#fp').value=lp}catch(e){}
+  if(!EDIT){const sc=DATA.papers.find(p=>p.id===$('#fp').value);if(sc&&sc.default_type&&FM.type!==sc.default_type)FM.type=sc.default_type}
   $('#ft').onchange=e=>{collect();FM.type=e.target.value;typeUI()};
   typeUI();
 }
@@ -525,7 +555,23 @@ function typeUI(){
   const t=FM.type,box=$('#fts');$('#ft').value=t;
   if(t==='diagnosis'){
     box.innerHTML=`<label><b>Maximum tests the candidate may select</b></label><input class="txt" id="fmax" type="number" value="${FM.max||4}" style="width:120px">
-    <label><b>Correct tests (1 mark each)</b> <small>– search the full test catalogue</small></label><div id="fpick"></div><div id="fchips"></div>`;pick();chips();
+    <label><b>Correct tests (1 mark each)</b> <small>– search the full test catalogue</small></label><div id="fpick"></div><div id="fchips"></div>
+    <label style="display:block;margin-top:10px"><input type="checkbox" id="finfo" ${FM.info.on?'checked':''}> <b>Add a second part:</b> clinical information for the laboratory / radiologist (free text, self-marked)</label>
+    <div id="finfobox" style="display:${FM.info.on?'block':'none'}"><label>Prompt shown to the candidate</label><input class="txt" id="finfop" value="${esc(FM.info.prompt)}">
+    <div class="grid2"><div><label>Marks for this part</label><input class="txt" id="finfom" type="number" value="${FM.info.marks}"></div><div></div></div>
+    <label>Model answer</label><textarea class="txt" id="finfomod" style="height:70px">${esc(FM.info.model)}</textarea>
+    <label>Mark points (one per line)</label><textarea class="txt" id="finfopts" style="height:70px">${esc(FM.info.points)}</textarea></div>`;pick();chips();
+    $('#finfo').onchange=e=>{collect();FM.info.on=e.target.checked;$('#finfobox').style.display=FM.info.on?'block':'none'};
+  }else if(t==='form'){
+    box.innerHTML=`<div class="grid2"><div><label><b>Kind of form</b></label><select class="txt" id="fkind">${Object.keys(FORM_TEMPLATES).map(k=>`<option ${k===FM.kind?'selected':''}>${k}</option>`).join('')}</select></div>
+    <div><label>&nbsp;</label><button class="btn blue" onclick="loadFormTpl()">LOAD STARTER FIELDS FOR THIS KIND</button></div></div>
+    <label><b>Attach an image</b> <small>(ECG, X-ray, chart – optional)</small></label><input type="file" accept="image/*" id="fimg">
+    <div id="fimgp">${FM.image?`<img src="${FM.image}" style="max-width:260px;border:1px solid #999"> <button class="btn grey" onclick="FM.image='';typeUI()">Remove image</button>`:''}</div>
+    <label><b>Fields the candidate fills in</b></label>${fieldsUI()}`;
+    $('#fimg').onchange=e=>{const f=e.target.files[0];if(!f)return;if(f.size>2500000){alert('Please use an image under 2.5 MB');return}
+      const r=new FileReader();r.onload=()=>{collect();FM.image=r.result;typeUI()};r.readAsDataURL(f)};
+    $('#fkind').onchange=e=>{FM.kind=e.target.value};
+    box.querySelectorAll('select.fx[data-f=kind]').forEach(x=>x.onchange=()=>{collect();typeUI()});
   }else if(t==='freetext'){
     box.innerHTML=`<label><b>Model answer</b></label><textarea class="txt" id="fma" style="height:90px">${esc(FM.ma||'')}</textarea>
     <label><b>Mark points</b> <small>(one per line, used for self-marking)</small></label><textarea class="txt" id="fmp" style="height:90px">${esc(FM.points||'')}</textarea>`;
@@ -542,6 +588,24 @@ function typeUI(){
     <div class="grid2"><div><label><b>Marks for part A</b></label><input class="txt" id="fmA" type="number" value="${FM.mA||2}"></div><div><label><b>Marks for part B</b></label><input class="txt" id="fmB" type="number" value="${FM.mB||2}"></div></div>`;
   }
 }
+const mkF=(label,kind,marks,x)=>Object.assign({label,kind,marks,options:'',correct:'',model:'',points:''},x||{});
+const FORM_TEMPLATES={
+ 'Incident report':()=>[mkF('Type of incident','select',1,{options:'Medication error|Patient fall|Pressure ulcer|Equipment failure|Delayed treatment|Other'}),mkF('Level of harm','select',1,{options:'No harm|Low harm|Moderate harm|Severe harm|Death'}),mkF('Description of what happened','textarea',3),mkF('Immediate action taken','textarea',2)],
+ 'ECG / X-ray':()=>[mkF('Interpretation / findings','textarea',3),mkF('Most likely diagnosis','text',1)],
+ 'Discharge summary':()=>[mkF('Diagnosis','text',1),mkF('Progress in hospital','textarea',3),mkF('Medication on discharge','textarea',2),mkF('Follow-up and actions for the GP','textarea',2)],
+ 'Clinical notes':()=>[mkF('Medical notes entry','textarea',5)],
+ 'Written form':()=>[mkF('Answer','textarea',4)]};
+function loadFormTpl(){collect();FM.kind=$('#fkind').value;FM.fields=FORM_TEMPLATES[FM.kind]();typeUI()}
+function fieldsUI(){if(!FM.fields.length)FM.fields=FORM_TEMPLATES[FM.kind]?FORM_TEMPLATES[FM.kind]():[mkF('Answer','textarea',4)];
+  return `<div>${FM.fields.map((f,i)=>`<div style="border:1px solid #c9d6df;background:#fff;padding:8px;margin:8px 0;border-radius:3px">
+  <div class="grid2"><div><label>Field label</label><input class="txt fx" data-f="label" data-i="${i}" value="${esc(f.label)}"></div>
+  <div><label>Type</label><select class="txt fx" data-f="kind" data-i="${i}">${[['textarea','Free text (self-marked)'],['text','Short text (self-marked)'],['select','Drop-down (auto-marked)']].map(([k,l])=>`<option value="${k}" ${f.kind===k?'selected':''}>${l}</option>`).join('')}</select></div></div>
+  <div class="grid2"><div><label>Marks</label><input class="txt fx" type="number" data-f="marks" data-i="${i}" value="${f.marks}"></div><div></div></div>
+  ${f.kind==='select'?`<label>Options (separate with |)</label><input class="txt fx" data-f="options" data-i="${i}" value="${esc(f.options)}"><label>Correct option (exactly as written above)</label><input class="txt fx" data-f="correct" data-i="${i}" value="${esc(f.correct)}">`
+   :`<label>Model answer</label><textarea class="txt fx" style="height:60px" data-f="model" data-i="${i}">${esc(f.model)}</textarea><label>Mark points (one per line)</label><textarea class="txt fx" style="height:60px" data-f="points" data-i="${i}">${esc(f.points)}</textarea>`}
+  <button class="btn grey" onclick="fDel(${i})">Remove field</button></div>`).join('')}<p><button class="btn blue" onclick="fAdd()">+ Add field</button></p></div>`}
+function fAdd(){collect();FM.fields.push(mkF('New field','textarea',1));typeUI()}
+function fDel(i){collect();FM.fields.splice(i,1);typeUI()}
 function rxAdd(){collect();FM.rx.push({medicine:'',dose:'',route:'',frequency:'',A:false,B:false});typeUI()}
 function rxDel(i){collect();FM.rx.splice(i,1);if(!FM.rx.length)FM.rx.push({medicine:'',dose:'',route:'',frequency:'',A:false,B:false});typeUI()}
 function pick(){const names=Object.keys(flatTests(DATA.lists.test_catalogue));
@@ -552,7 +616,8 @@ function chips(){const F=flatTests(DATA.lists.test_catalogue);$('#fchips').inner
 function rmChip(i){FM.correctTests.splice(i,1);chips();$('#fmk').value=FM.correctTests.length}
 function collect(){
   const g=id=>$(id)?$(id).value:'';
-  if(FM.type==='diagnosis'&&$('#fmax'))FM.max=+g('#fmax');
+  if(FM.type==='diagnosis'&&$('#fmax')){FM.max=+g('#fmax');if($('#finfo')){FM.info={on:$('#finfo').checked,prompt:g('#finfop'),marks:+g('#finfom')||0,model:g('#finfomod'),points:g('#finfopts')}}}
+  if(FM.type==='form'&&document.querySelector('.fx')){document.querySelectorAll('.fx').forEach(e=>{const f=FM.fields[+e.dataset.i];if(f)f[e.dataset.f]=e.dataset.f==='marks'?(+e.value||0):e.value});if($('#fkind'))FM.kind=$('#fkind').value}
   if(FM.type==='freetext'&&$('#fma')){FM.ma=g('#fma');FM.points=g('#fmp')}
   if(FM.type==='prescribing'&&document.querySelector('.cr-a')){document.querySelectorAll('.cr-a').forEach(e=>FM.crit[+e.dataset.i].accepted=e.value);document.querySelectorAll('.cr-m').forEach(e=>FM.crit[+e.dataset.i].marks=+e.value)}
   if(FM.type==='review'&&document.querySelector('.rx')){document.querySelectorAll('.rx').forEach(e=>FM.rx[+e.dataset.i][e.dataset.f]=e.value);document.querySelectorAll('.rxc').forEach(e=>FM.rx[+e.dataset.i][e.dataset.c]=e.checked);if($('#fmA')){FM.mA=+g('#fmA');FM.mB=+g('#fmB')}}
@@ -563,10 +628,15 @@ async function saveForm(blank){
   const q={id:$('#fid').value.trim(),type:t,marks:+$('#fmk').value,
     stem_html:(sit?'<b>Situation</b>'+paraHTML(sit):'')+ptHTML($('#fpn').value,$('#fpd').value,$('#fpm').value)+paraHTML($('#fbody').value),
     task_html:paraHTML($('#ftask').value),feedback:$('#ffb').value,
-    _src:{sit:$('#fsit').value,pn:$('#fpn').value,pd:$('#fpd').value,pm:$('#fpm').value,body:$('#fbody').value,task:$('#ftask').value,fm:JSON.parse(JSON.stringify(FM))}};
+    _src:{sit:$('#fsit').value,pn:$('#fpn').value,pd:$('#fpd').value,pm:$('#fpm').value,body:$('#fbody').value,task:$('#ftask').value,fm:(()=>{const c=JSON.parse(JSON.stringify(FM));c.image='';return c})()}};
   if(!q.id)return err('Add a question ID');if(!sit&&!$('#fbody').value.trim())return err('Add some question text');
   if($('#fset').value.trim())q.setting=$('#fset').value.trim();
-  if(t==='diagnosis'){if(!FM.correctTests.length)return err('Add at least one correct test');q.max_select=FM.max||FM.correctTests.length;q.correct=FM.correctTests.slice()}
+  if(t==='diagnosis'){if(!FM.correctTests.length)return err('Add at least one correct test');q.max_select=FM.max||FM.correctTests.length;q.correct=FM.correctTests.slice();q.marks=q.correct.length;
+    if(FM.info.on){if(!FM.info.prompt.trim())return err('Add a prompt for the clinical-information part');q.info_prompt=FM.info.prompt.trim();q.info_marks=FM.info.marks;q.info_model=FM.info.model;q.info_points=FM.info.points.split('\n').map(x=>x.trim()).filter(Boolean);q.marks+=FM.info.marks}}
+  if(t==='form'){if(!FM.fields.length)return err('Add at least one field');
+    for(const f of FM.fields){if(!f.label.trim())return err('Every field needs a label');if(f.kind==='select'&&(!f.options.trim()||!f.correct.trim()))return err('Drop-down fields need options and a correct option')}
+    q.label=FM.kind;q.fields=FM.fields.map((f,i)=>f.kind==='select'?{id:'f'+(i+1),label:f.label.trim(),kind:'select',marks:f.marks,options:f.options.split('|').map(x=>x.trim()).filter(Boolean),correct:f.correct.trim()}:{id:'f'+(i+1),label:f.label.trim(),kind:f.kind,marks:f.marks,model:f.model,points:f.points.split('\n').map(x=>x.trim()).filter(Boolean)});
+    q.marks=q.fields.reduce((n,f)=>n+(f.marks||0),0);if(FM.image)q.image=FM.image}
   if(t==='freetext'){if(!FM.ma.trim())return err('Add a model answer');q.model_answer=FM.ma;q.mark_points=FM.points.split('\n').map(x=>x.trim()).filter(Boolean)}
   if(t==='prescribing'){q.variant=FM.variant||'standard';
     q.criteria=FM.crit.filter(c=>c.accepted.trim()).map(c=>({field:c.field,accepted:c.accepted.split('|').map(x=>x.trim()).filter(Boolean),marks:c.marks}));
@@ -600,6 +670,12 @@ Free text. Blank line = new paragraph.
 CT pulmonary angiogram
 D-dimer
 @max: 4
+@info: Clinical information for the radiologist
+@infomarks: 2
+@infomodel: Model answer for the clinical information
+@infopoints:
+States the suspected diagnosis
+Gives the key findings
 @feedback: Why these are right.
 ---
 @type: prescribing
@@ -635,7 +711,7 @@ ibuprofen 400 mg tablets | 400 mg | oral (PO) | three times daily | B
 @marksB: 2`;
 function pasteUI(){
   $('#am0').innerHTML=`<p>Paste your own questions here as plain text and they are converted for you. Separate questions with a line containing only <code>---</code>. Each part starts with <code>@name:</code>; text after it (including later lines) belongs to that part. For prescribing, write <code>@medicine: accepted answer | another accepted answer = marks</code>. For review, each <code>@rx</code> line is <code>medicine | dose | route | frequency | A</code> (use A, B or A B for the correct parts). Test names are matched to the test list.</p>
-  <div class="grid2"><div><label><b>Add to paper</b></label><select class="txt" id="pp"><option value="">+ New paper…</option>${DATA.papers.map(p=>`<option value="${p.id}">${esc(p.title)}</option>`).join('')}</select></div><div id="np"><label><b>New paper title</b></label><input class="txt" id="npt" value="Mock paper"></div></div>
+  <div class="grid2"><div><label><b>Add to section</b></label><select class="txt" id="pp"><option value="">+ New section…</option>${DATA.papers.map(p=>`<option value="${p.id}">${esc(p.title)}</option>`).join('')}</select></div><div id="np"><label><b>New section title</b></label><input class="txt" id="npt" value="New section"></div></div>
   <label style="display:block;margin-top:6px"><input type="checkbox" id="prep"> Replace existing questions that have the same ID (use this to re-import after fixing a typo)</label>
   <label style="display:block;margin-top:8px"><b>Your questions</b> <a href="#" onclick="$('#pt').value=PASTE_HELP;return false">(insert example)</a></label>
   <textarea class="txt" id="pt" style="height:380px;font-family:monospace"></textarea>
@@ -660,7 +736,8 @@ function parseBlock(txt,F,low){
     q.correct=lines('correct').map(n=>{const key=n.toLowerCase(),norm=x=>x.toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
       let hit=low[key];if(!hit){const c=Object.keys(low).filter(k=>norm(k)===norm(key));if(c.length===1)hit=low[c[0]]}
       if(!hit){const c=Object.keys(low).filter(k=>norm(k).includes(norm(key)));if(c.length===1){hit=low[c[0]];warns.push(id+': "'+n+'" matched to "'+hit+'" - check this is right')}}if(!hit)warns.push(id+': test not found in list: "'+n+'"');return hit||n});
-    if(!q.correct.length)throw new Error(id+': no @correct tests');q.max_select=+f.max||q.correct.length;q.marks=q.correct.length}
+    if(!q.correct.length)throw new Error(id+': no @correct tests');q.max_select=+f.max||q.correct.length;q.marks=q.correct.length;
+    if(f.info){q.info_prompt=f.info;q.info_marks=+f.infomarks||2;q.info_model=f.infomodel||'';q.info_points=lines('infopoints');q.marks+=q.info_marks}}
   else if(t==='freetext'){if(!f.model)throw new Error(id+': missing @model');q.model_answer=f.model;q.mark_points=lines('points');q.marks=+f.marks||q.mark_points.length||4}
   else if(t==='review'){
     const rows=lines('rx').map(l=>l.split('|').map(x=>x.trim()));if(!rows.length)throw new Error(id+': no @rx lines');
@@ -694,15 +771,15 @@ async function pasteImport(check){
 function jsonUI(){
   $('#am0').innerHTML=`<p>Pick a template, edit the JSON, choose a paper and save. Stems and tasks accept simple HTML.</p>
   <div class="grid2"><div><label><b>Template</b></label><select class="txt" id="tp">${Object.keys(TEMPLATES).map(k=>`<option>${k}</option>`).join('')}</select></div>
-  <div><label><b>Add to paper</b></label><select class="txt" id="pp">${paperOpts()}</select></div></div>
-  <div id="np" style="display:none;margin-top:6px"><label><b>New paper title</b></label><input class="txt" id="npt" value="My practice paper"></div>
+  <div><label><b>Add to section</b></label><select class="txt" id="pp">${paperOpts()}</select></div></div>
+  <div id="np" style="display:none;margin-top:6px"><label><b>New section title</b></label><input class="txt" id="npt" value="New section"></div>
   <label style="display:block;margin-top:10px"><b>Question JSON</b></label><textarea class="txt" id="qj" style="height:340px;font-family:monospace"></textarea>
   <p><button class="btn" onclick="saveQ()">SAVE QUESTION</button> <span id="am"></span></p>`;
   const fill=()=>$('#qj').value=JSON.stringify(TEMPLATES[$('#tp').value],null,2);
   $('#tp').onchange=fill;if(!EDIT)fill();$('#pp').onchange=()=>$('#np').style.display=$('#pp').value?'none':'block';
 }
 function listQ(){const el=$('#side');if(!el)return;
-  el.innerHTML=`<button class="btn" style="width:100%" onclick="newQ()">+ NEW QUESTION</button>`+DATA.papers.map(p=>`<div class="ph">${esc(p.title)} <small>(${p.questions.length})</small></div>`+p.questions.map(q=>`<div class="qi ${EDIT&&EDIT.pid===p.id&&EDIT.qid===q.id?'on':''}" onclick="editQ('${p.id}','${esc(q.id)}')">${esc(q.id)}<small>${TNAME[q.type]} · ${q.marks} marks</small></div>`).join('')).join('')}
+  el.innerHTML=`<button class="btn" style="width:100%" onclick="newQ()">+ NEW QUESTION</button>`+DATA.papers.map(p=>`<div class="ph">${esc(p.title)} <small>(${p.questions.length})</small></div>`+p.questions.map(q=>`<div class="qi ${EDIT&&EDIT.pid===p.id&&EDIT.qid===q.id?'on':''}" onclick="editQ('${p.id}','${esc(q.id)}')">${esc(q.id)}<small>${tn(gk(q))} · ${q.marks} marks</small></div>`).join('')).join('')}
 async function delQ(pid,qid){if(!confirm('Delete question '+qid+'?'))return;await fetch('/api/delete',{method:'POST',body:JSON.stringify({paperId:pid,questionId:qid})});await load();EDIT=null;FM=newFM();addView('form')}
 async function saveQ(){
   let q;try{q=JSON.parse($('#qj').value)}catch(e){$('#am').innerHTML='<span class="warn">Invalid JSON: '+esc(e.message)+'</span>';return}

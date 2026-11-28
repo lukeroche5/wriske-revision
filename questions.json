@@ -1,684 +1,274 @@
 {
  "papers": [
   {
-   "id": "sample-1",
-   "title": "Sample paper 1 (original questions)",
-   "intro": "This is an original sample paper written for this emulator. It uses the four question styles modelled in the interface: request tests, free text, prescribing and prescription review. You may take it as many times as you like. Check any prescribing detail against the current BNF.",
+   "id": "investigations",
+   "title": "Requesting investigations",
+   "default_type": "diagnosis",
+   "intro": "Choose blood tests, microbiology and imaging, then add the clinical information for the laboratory or radiologist.",
    "questions": [
     {
-     "id": "SAMPLE-001",
+     "id": "EX-INV-1",
      "type": "diagnosis",
-     "marks": 4,
-     "stem_html": "<b>Situation</b><p>You are a Foundation doctor working on a medical ward.</p><b>Patient Details</b><table class=\"pt\"><tr><td>Name</td><td>Margaret Ellis</td></tr><tr><td>Date of birth</td><td>14/03/1951</td></tr><tr><td>Patient Number</td><td>5001 220 118</td></tr></table><b>History</b><p>Mrs Ellis was admitted with palpitations. An ECG has confirmed new-onset atrial fibrillation. She has a CHA<sub>2</sub>DS<sub>2</sub>-VASc score of 4 and the team have decided to start a direct-acting oral anticoagulant.</p><p>She has hypertension and osteoarthritis. She takes no anticoagulant or antiplatelet medicines and has no known allergies.</p><b>Examination</b><p>Weight 62 kg. Pulse 112 beats per minute, irregularly irregular. Blood pressure 138/82 mmHg. No signs of bleeding.</p>",
-     "task_html": "Please request the FOUR (4) most appropriate baseline tests before starting the anticoagulant. Do not select more than FOUR (4) tests.",
-     "max_select": 4,
-     "correct": [
-      "U&E (urea and electrolytes)",
-      "Liver function tests",
-      "Full blood count",
-      "Clotting screen (PT and APTT)"
-     ],
-     "feedback": "Renal function (to calculate creatinine clearance), liver function, a full blood count and a clotting screen are the usual baseline tests before starting a DOAC."
-    },
-    {
-     "id": "SAMPLE-002",
-     "type": "freetext",
-     "marks": 4,
-     "setting": "Medicine",
-     "stem_html": "<b>Situation</b><p>You are a Foundation doctor working on a medical ward.</p><b>Patient Details</b><table class=\"pt\"><tr><td>Name</td><td>Margaret Ellis</td></tr><tr><td>Date of birth</td><td>14/03/1951</td></tr><tr><td>Patient Number</td><td>5001 220 118</td></tr></table><b>History</b><p>Mrs Ellis was admitted with palpitations. An ECG has confirmed new-onset atrial fibrillation. She has a CHA<sub>2</sub>DS<sub>2</sub>-VASc score of 4 and the team have decided to start a direct-acting oral anticoagulant.</p><p>She has hypertension and osteoarthritis. She takes no anticoagulant or antiplatelet medicines and has no known allergies.</p><b>Examination</b><p>Weight 62 kg. Pulse 112 beats per minute, irregularly irregular. Blood pressure 138/82 mmHg. No signs of bleeding.</p>",
-     "task_html": "Please explain why the tests you requested are needed before the anticoagulant is started, including relevant clinical information.",
-     "mark_points": [
-      "Renal function is needed because DOAC choice and dose depend on creatinine clearance/eGFR",
-      "Liver function is needed because hepatic impairment affects metabolism and can contraindicate some DOACs",
-      "Full blood count gives a baseline haemoglobin and platelet count to monitor for bleeding",
-      "Clotting screen identifies an existing coagulopathy that would raise bleeding risk"
-     ],
-     "model_answer": "Renal function (U&E/creatinine clearance) because DOAC dose and suitability depend on it; liver function because DOACs are partly hepatically cleared and some are contraindicated in significant liver disease; FBC for baseline Hb and platelets to monitor for bleeding; clotting screen to exclude an underlying coagulopathy.",
-     "feedback": "Marks are awarded for a justification linked to each test, not just naming the test."
-    },
-    {
-     "id": "SAMPLE-003",
-     "type": "prescribing",
-     "variant": "standard",
-     "marks": 10,
-     "setting": "General Practice",
-     "stem_html": "<b>Situation</b><p>You are a Foundation doctor working in General Practice.</p><b>Patient Details</b><table class=\"pt\"><tr><td>Name</td><td>Hannah Price</td></tr><tr><td>Date of birth</td><td>02/11/1992</td></tr><tr><td>Patient Number</td><td>6120 884 305</td></tr></table><b>History</b><p>Hannah has had dysuria and urinary frequency for 2 days. She is otherwise well, is not pregnant, has no vaginal symptoms and has no fever or loin pain.</p><p>She takes no regular medicines and has no known allergies. Her last eGFR was 92 mL/min/1.73m<sup>2</sup>.</p><b>Examination</b><p>Temperature 36.8\u00b0C. Mild suprapubic tenderness. Urine dipstick positive for nitrites and leucocytes.</p>",
-     "task_html": "Prescribe a suitable first-line oral antibiotic for this episode. You are only initiating a prescription; the pharmacist will decide the quantity supplied.",
-     "criteria": [
-      {
-       "field": "medicine",
-       "accepted": [
-        "nitrofurantoin 100 mg modified-release capsules"
-       ],
-       "marks": 4
-      },
-      {
-       "field": "dose",
-       "accepted": [
-        "100 mg",
-        "1 capsule"
-       ],
-       "marks": 2
-      },
-      {
-       "field": "route",
-       "accepted": [
-        "oral (PO)"
-       ],
-       "marks": 1
-      },
-      {
-       "field": "frequency",
-       "accepted": [
-        "twice daily"
-       ],
-       "marks": 2
-      },
-      {
-       "field": "duration",
-       "accepted": [
-        "3 days"
-       ],
-       "marks": 1
-      }
-     ],
-     "feedback": "Local guidance varies - check the current BNF and your trust/CCG antimicrobial policy. Nitrofurantoin is suitable when eGFR is adequate; avoid in significant renal impairment."
-    },
-    {
-     "id": "SAMPLE-004",
-     "type": "prescribing",
-     "variant": "fluid",
-     "marks": 6,
-     "setting": "Hospital Fluid",
-     "stem_html": "<b>Situation</b><p>You are the on-call Foundation doctor reviewing a patient on the surgical ward.</p><b>Patient Details</b><table class=\"pt\"><tr><td>Name</td><td>Raj Patel</td></tr><tr><td>Date of birth</td><td>09/07/1970</td></tr><tr><td>Patient Number</td><td>7300 119 442</td></tr></table><b>History</b><p>Mr Patel is 1 day post bowel resection. He has become light-headed and has a low urine output.</p><b>Examination</b><p>Heart rate 118 beats per minute. Blood pressure 84/50 mmHg. Capillary refill 4 seconds. Lungs clear. No history of heart failure.</p>",
-     "task_html": "Prescribe an initial fluid bolus to treat his hypovolaemia.",
-     "criteria": [
-      {
-       "field": "fluid",
-       "accepted": [
-        "sodium chloride 0.9%",
-        "Hartmann's solution"
-       ],
-       "marks": 3
-      },
-      {
-       "field": "volume",
-       "accepted": [
-        "500 mL"
-       ],
-       "marks": 2
-      },
-      {
-       "field": "duration",
-       "accepted": [
-        "15 minutes"
-       ],
-       "marks": 1
-      }
-     ],
-     "feedback": "A 500 mL crystalloid bolus over 15 minutes or less, then reassess, is the usual approach (check current NICE guidance and your local policy)."
-    },
-    {
-     "id": "SAMPLE-005",
-     "type": "review",
-     "marks": 4,
-     "setting": "General Practice",
-     "stem_html": "<b>Situation</b><p>You are a Foundation doctor at your GP placement. Your supervisor is Dr Okafor.</p><b>Patient Details</b><table class=\"pt\"><tr><td>Name</td><td>Arthur Banks</td></tr><tr><td>Date of birth</td><td>20/05/1948</td></tr><tr><td>Patient Number</td><td>4410 273 906</td></tr></table><b>History</b><p>Mr Banks has heart failure and osteoarthritis of the knee. He has had two weeks of indigestion and says his stools have looked dark. A routine blood test shows potassium 6.0 mmol/L (3.5\u20135.3). His other results are stable.</p>",
-     "task_html": "<b>Question A</b><br>Select the medicine(s) you would consider stopping in relation to the raised potassium (tick column A).<br><br><b>Question B</b><br>Select the medicine you would consider stopping in relation to the indigestion and dark stools (tick column B).",
-     "prescriptions": [
-      {
-       "medicine": "ramipril 5 mg capsules",
-       "dose": "5 mg",
-       "route": "oral (PO)",
-       "frequency": "once daily"
-      },
-      {
-       "medicine": "spironolactone 25 mg tablets",
-       "dose": "25 mg",
-       "route": "oral (PO)",
-       "frequency": "once daily"
-      },
-      {
-       "medicine": "ibuprofen 400 mg tablets",
-       "dose": "400 mg",
-       "route": "oral (PO)",
-       "frequency": "three times daily"
-      },
-      {
-       "medicine": "bisoprolol 2.5 mg tablets",
-       "dose": "2.5 mg",
-       "route": "oral (PO)",
-       "frequency": "once daily"
-      },
-      {
-       "medicine": "atorvastatin 20 mg tablets",
-       "dose": "20 mg",
-       "route": "oral (PO)",
-       "frequency": "at night"
-      }
-     ],
-     "correct": {
-      "A": [
-       0,
-       1
-      ],
-      "B": [
-       2
-      ]
-     },
-     "marks_A": 2,
-     "marks_B": 2,
-     "feedback": "ACE inhibitors and aspirin-like or potassium-sparing drugs raise potassium; an NSAID is the most likely cause of the GI symptoms and should be stopped and reviewed."
-    }
-   ]
-  },
-  {
-   "id": "practice-set-1",
-   "title": "Practice set 1 (original questions)",
-   "intro": "Original practice questions.",
-   "questions": [
-    {
-     "id": "SET1-Q1",
-     "type": "prescribing",
-     "variant": "standard",
-     "marks": 10,
-     "setting": "General Practice",
-     "stem_html": "<b>Situation</b><p>You are a Foundation doctor in a GP surgery.</p><b>Patient Details</b><table class=\"pt\"><tr><td>Name</td><td>Callum Reeve</td></tr><tr><td>Date of birth</td><td>14/06/1981</td></tr><tr><td>Patient Number</td><td>7310 220 118</td></tr></table><b>History</b><p>Mr Reeve has had a painful, red, swollen area on his left shin for 3 days after grazing it playing football. He feels warm but is otherwise well. He has no known drug allergies and takes no regular medicines.</p><b>Examination</b><table class=\"pt\"><tr><td>Temperature</td><td>37.9 \u00b0C</td></tr><tr><td>Pulse</td><td>88 beats per minute</td></tr><tr><td>Blood pressure</td><td>124/78 mmHg</td></tr><tr><td>Left shin</td><td>8 cm area of erythema, warm and tender, no collection</td></tr></table>",
-     "task_html": "Mr Reeve has mild non-purulent cellulitis. Prescribe a suitable first-line oral antibiotic for him.",
-     "criteria": [
-      {
-       "field": "medicine",
-       "accepted": [
-        "flucloxacillin 500 mg capsules"
-       ],
-       "marks": 4
-      },
-      {
-       "field": "dose",
-       "accepted": [
-        "1 capsule",
-        "500 mg"
-       ],
-       "marks": 2
-      },
-      {
-       "field": "route",
-       "accepted": [
-        "oral (PO)"
-       ],
-       "marks": 1
-      },
-      {
-       "field": "frequency",
-       "accepted": [
-        "four times daily"
-       ],
-       "marks": 2
-      },
-      {
-       "field": "duration",
-       "accepted": [
-        "5 days",
-        "7 days"
-       ],
-       "marks": 1
-      }
-     ],
-     "feedback": "First-line for non-penicillin-allergic adults with mild cellulitis is flucloxacillin 500 mg four times daily for 5 to 7 days. Check the BNF and local guidance."
-    },
-    {
-     "id": "SET1-Q2",
-     "type": "prescribing",
-     "variant": "fluid",
-     "marks": 6,
-     "setting": "Hospital ward",
-     "stem_html": "<b>Situation</b><p>You are a Foundation doctor on a surgical ward.</p><b>Patient Details</b><table class=\"pt\"><tr><td>Name</td><td>Margaret Ellis</td></tr><tr><td>Date of birth</td><td>03/09/1949</td></tr><tr><td>Patient Number</td><td>5120 884 063</td></tr></table><b>History</b><p>Mrs Ellis is on day 2 after bowel surgery. She has been vomiting and has a high-output stoma. She has known heart failure and her ankles are mildly swollen at baseline.</p><b>Examination</b><table class=\"pt\"><tr><td>Pulse</td><td>112 beats per minute</td></tr><tr><td>Blood pressure</td><td>92/58 mmHg</td></tr><tr><td>Respiratory rate</td><td>20 per minute</td></tr><tr><td>Capillary refill time</td><td>4 seconds</td></tr><tr><td>Chest</td><td>Clear</td></tr></table><p>She is clinically hypovolaemic. Her heart failure means you want to give fluid in small boluses and reassess.</p>",
-     "task_html": "Prescribe an initial intravenous fluid bolus for Mrs Ellis.",
-     "criteria": [
-      {
-       "field": "fluid",
-       "accepted": [
-        "Hartmann's solution",
-        "sodium chloride 0.9%",
-        "Plasma-Lyte 148"
-       ],
-       "marks": 3
-      },
-      {
-       "field": "volume",
-       "accepted": [
-        "250 mL"
-       ],
-       "marks": 2
-      },
-      {
-       "field": "duration",
-       "accepted": [
-        "15 minutes"
-       ],
-       "marks": 1
-      }
-     ],
-     "feedback": "In patients at risk of fluid overload a smaller 250 mL bolus over 15 minutes is given, then reassess. Balanced crystalloid or 0.9% sodium chloride are both acceptable."
-    },
-    {
-     "id": "SET1-Q3",
-     "type": "diagnosis",
-     "marks": 4,
-     "max_select": 4,
-     "setting": "Emergency Department",
-     "stem_html": "<b>Situation</b><p>You are a Foundation doctor in the Emergency Department.</p><b>Patient Details</b><table class=\"pt\"><tr><td>Name</td><td>Aaron Pike</td></tr><tr><td>Date of birth</td><td>27/02/2003</td></tr><tr><td>Patient Number</td><td>6401 773 592</td></tr></table><b>History</b><p>Aaron has had 2 days of thirst, passing a lot of urine, and nausea. Today he has had abdominal pain and vomiting. He has lost weight over the last month. He has no past medical history.</p><b>Examination</b><table class=\"pt\"><tr><td>Pulse</td><td>118 beats per minute</td></tr><tr><td>Blood pressure</td><td>100/62 mmHg</td></tr><tr><td>Respiratory rate</td><td>28 per minute, deep and sighing</td></tr><tr><td>Temperature</td><td>36.8 \u00b0C</td></tr><tr><td>Abdomen</td><td>Mild generalised tenderness</td></tr></table>",
-     "task_html": "Request the FOUR most useful blood tests to confirm your suspected diagnosis and guide treatment.",
-     "correct": [
-      "Venous blood gas",
-      "Blood ketones (beta-hydroxybutyrate)",
-      "U&E (urea and electrolytes)",
-      "Glucose (random, laboratory)"
-     ],
-     "feedback": "Suspected diabetic ketoacidosis: venous blood gas for pH and bicarbonate, blood ketones, U&E for potassium and renal function, and a laboratory glucose."
-    },
-    {
-     "id": "SET1-Q4",
-     "type": "review",
-     "marks": 4,
-     "marks_A": 2,
-     "marks_B": 2,
-     "setting": "Hospital ward",
-     "stem_html": "<b>Situation</b><p>You are a Foundation doctor on an acute medical ward.</p><b>Patient Details</b><table class=\"pt\"><tr><td>Name</td><td>Eric Hollis</td></tr><tr><td>Date of birth</td><td>19/11/1946</td></tr><tr><td>Patient Number</td><td>3302 118 457</td></tr></table><b>History</b><p>Mr Hollis was admitted with 3 days of vomiting and diarrhoea. He is drinking poorly. His urine output is low.</p><b>Investigations</b><table class=\"pt\"><tr><td>eGFR</td><td>24 mL/min/1.73 m\u00b2 (baseline 62)</td></tr><tr><td>Potassium</td><td>6.0 mmol/L</td></tr><tr><td>Creatinine</td><td>210 micromol/L</td></tr><tr><td>Blood pressure</td><td>98/60 mmHg</td></tr></table><p>He has acute kidney injury and hyperkalaemia.</p>",
-     "task_html": "Part A: Tick the medicines that should be withheld while he has acute kidney injury and is dehydrated.<br>Part B: Tick the medicines that are most likely to be contributing to his raised potassium.",
-     "prescriptions": [
-      {
-       "medicine": "ramipril 5 mg capsules",
-       "dose": "5 mg",
-       "route": "oral (PO)",
-       "frequency": "once daily"
-      },
-      {
-       "medicine": "furosemide 40 mg tablets",
-       "dose": "40 mg",
-       "route": "oral (PO)",
-       "frequency": "in the morning"
-      },
-      {
-       "medicine": "spironolactone 25 mg tablets",
-       "dose": "25 mg",
-       "route": "oral (PO)",
-       "frequency": "once daily"
-      },
-      {
-       "medicine": "metformin 500 mg tablets",
-       "dose": "500 mg",
-       "route": "oral (PO)",
-       "frequency": "three times daily"
-      },
-      {
-       "medicine": "atorvastatin 40 mg tablets",
-       "dose": "40 mg",
-       "route": "oral (PO)",
-       "frequency": "at night"
-      },
-      {
-       "medicine": "paracetamol 500 mg tablets",
-       "dose": "1 g",
-       "route": "oral (PO)",
-       "frequency": "four times daily"
-      }
-     ],
-     "correct": {
-      "A": [
-       0,
-       1,
-       2,
-       3
-      ],
-      "B": [
-       0,
-       2
-      ]
-     },
-     "feedback": "Withhold ACE inhibitors, diuretics, spironolactone and metformin during AKI (sick day rules). Ramipril and spironolactone raise potassium."
-    },
-    {
-     "id": "SET1-Q5",
-     "type": "freetext",
-     "marks": 4,
-     "setting": "Community pharmacy",
-     "stem_html": "<b>Situation</b><p>You are a Foundation doctor speaking to a patient before discharge.</p><b>Patient Details</b><table class=\"pt\"><tr><td>Name</td><td>Priya Nair</td></tr><tr><td>Date of birth</td><td>08/05/1973</td></tr><tr><td>Patient Number</td><td>2208 415 336</td></tr></table><b>History</b><p>Mrs Nair has been diagnosed with an underactive thyroid and is starting levothyroxine 75 micrograms once daily. She has never taken it before and asks how to take it. She also takes calcium and vitamin D tablets.</p>",
-     "task_html": "List the key points you would explain to Mrs Nair about taking levothyroxine.",
-     "model_answer": "Take once daily on an empty stomach, usually 30 to 60 minutes before breakfast, with water. Separate from calcium and iron tablets by at least 4 hours. Continue long term, do not stop if she feels better. Blood thyroid tests will be repeated after about 6 to 8 weeks to adjust the dose. Report palpitations, chest pain or sweating.",
-     "mark_points": [
-      "Empty stomach, 30-60 minutes before breakfast",
-      "Separate from calcium and iron by at least 4 hours",
-      "Long-term treatment, do not stop without advice",
-      "Thyroid blood tests after 6-8 weeks to adjust dose",
-      "Report palpitations or chest pain"
-     ],
-     "feedback": "Check the BNF and local guidance."
-    }
-   ]
-  },
-  {
-   "id": "practice-set-2",
-   "title": "Practice set 2 (original questions)",
-   "intro": "Original practice questions.",
-   "questions": [
-    {
-     "id": "SET2-Q1",
-     "type": "prescribing",
-     "variant": "standard",
-     "marks": 10,
-     "setting": "General Practice",
-     "stem_html": "<b>Situation</b><p>You are a Foundation doctor in a GP surgery.</p><b>Patient Details</b><table class=\"pt\"><tr><td>Name</td><td>Derek Marsh</td></tr><tr><td>Date of birth</td><td>30/03/1955</td></tr><tr><td>Patient Number</td><td>8120 447 009</td></tr></table><b>History</b><p>Mr Marsh has COPD and uses a salbutamol inhaler as required. For 3 days he has had increased breathlessness and more sputum, which is now yellow-green. He has no known drug allergies and is not diabetic.</p><b>Examination</b><table class=\"pt\"><tr><td>Temperature</td><td>37.4 \u00b0C</td></tr><tr><td>Pulse</td><td>96 beats per minute</td></tr><tr><td>Respiratory rate</td><td>22 per minute</td></tr><tr><td>Oxygen saturation</td><td>93% on air (baseline 94%)</td></tr><tr><td>Chest</td><td>Widespread wheeze</td></tr></table>",
-     "task_html": "You diagnose an infective exacerbation of COPD that can be managed at home. Prescribe oral corticosteroid treatment.",
-     "criteria": [
-      {
-       "field": "medicine",
-       "accepted": [
-        "prednisolone 5 mg tablets"
-       ],
-       "marks": 4
-      },
-      {
-       "field": "dose",
-       "accepted": [
-        "30 mg"
-       ],
-       "marks": 2
-      },
-      {
-       "field": "route",
-       "accepted": [
-        "oral (PO)"
-       ],
-       "marks": 1
-      },
-      {
-       "field": "frequency",
-       "accepted": [
-        "once daily",
-        "in the morning"
-       ],
-       "marks": 2
-      },
-      {
-       "field": "duration",
-       "accepted": [
-        "5 days"
-       ],
-       "marks": 1
-      }
-     ],
-     "feedback": "Prednisolone 30 mg once daily for 5 days is usual for a COPD exacerbation. An antibiotic would be a separate prescription. Check the BNF and NICE guidance."
-    },
-    {
-     "id": "SET2-Q2",
-     "type": "prescribing",
-     "variant": "standard",
-     "marks": 10,
-     "setting": "Hospital ward",
-     "stem_html": "<b>Situation</b><p>You are a Foundation doctor on an acute medical ward.</p><b>Patient Details</b><table class=\"pt\"><tr><td>Name</td><td>Gwen Ashby</td></tr><tr><td>Date of birth</td><td>12/12/1962</td></tr><tr><td>Patient Number</td><td>4410 928 337</td></tr></table><b>History</b><p>Mrs Ashby was admitted with 2 days of cough, fever and right-sided pleuritic chest pain. She has no known drug allergies, is not on other regular antibiotics and takes no regular medicines.</p><b>Examination and investigations</b><table class=\"pt\"><tr><td>Temperature</td><td>38.4 \u00b0C</td></tr><tr><td>Pulse</td><td>98 beats per minute</td></tr><tr><td>Blood pressure</td><td>128/76 mmHg</td></tr><tr><td>Respiratory rate</td><td>18 per minute</td></tr><tr><td>Oxygen saturation</td><td>96% on air</td></tr><tr><td>CURB-65 score</td><td>1</td></tr><tr><td>Chest X-ray</td><td>Right lower zone consolidation</td></tr></table>",
-     "task_html": "She has low-severity community-acquired pneumonia and is able to take oral medicines. Prescribe a suitable first-line antibiotic.",
-     "criteria": [
-      {
-       "field": "medicine",
-       "accepted": [
-        "amoxicillin 500 mg capsules"
-       ],
-       "marks": 4
-      },
-      {
-       "field": "dose",
-       "accepted": [
-        "1 capsule",
-        "500 mg"
-       ],
-       "marks": 2
-      },
-      {
-       "field": "route",
-       "accepted": [
-        "oral (PO)"
-       ],
-       "marks": 1
-      },
-      {
-       "field": "frequency",
-       "accepted": [
-        "three times daily"
-       ],
-       "marks": 2
-      },
-      {
-       "field": "duration",
-       "accepted": [
-        "5 days"
-       ],
-       "marks": 1
-      }
-     ],
-     "feedback": "Amoxicillin 500 mg three times daily for 5 days is first-line for low-severity CAP in a patient without penicillin allergy. Check local guidance."
-    },
-    {
-     "id": "SET2-Q3",
-     "type": "prescribing",
-     "variant": "standard",
-     "marks": 10,
-     "setting": "Hospital ward",
-     "stem_html": "<b>Situation</b><p>You are a Foundation doctor on an orthopaedic ward.</p><b>Patient Details</b><table class=\"pt\"><tr><td>Name</td><td>Raj Patel</td></tr><tr><td>Date of birth</td><td>25/07/1970</td></tr><tr><td>Patient Number</td><td>6612 003 884</td></tr></table><b>History</b><p>Mr Patel is 1 day after a knee arthroscopy. He has mild to moderate pain. He weighs 78 kg, has normal liver and renal function, no allergies and takes no regular medicines.</p><b>Examination</b><table class=\"pt\"><tr><td>Pain score</td><td>4 out of 10</td></tr><tr><td>Pulse</td><td>78 beats per minute</td></tr><tr><td>Blood pressure</td><td>130/80 mmHg</td></tr></table>",
-     "task_html": "Prescribe regular simple analgesia for the next 3 days.",
-     "criteria": [
-      {
-       "field": "medicine",
-       "accepted": [
-        "paracetamol 500 mg tablets"
-       ],
-       "marks": 4
-      },
-      {
-       "field": "dose",
-       "accepted": [
-        "2 tablets",
-        "1 g"
-       ],
-       "marks": 2
-      },
-      {
-       "field": "route",
-       "accepted": [
-        "oral (PO)"
-       ],
-       "marks": 1
-      },
-      {
-       "field": "frequency",
-       "accepted": [
-        "four times daily",
-        "every 6 hours"
-       ],
-       "marks": 2
-      },
-      {
-       "field": "duration",
-       "accepted": [
-        "3 days"
-       ],
-       "marks": 1
-      }
-     ],
-     "feedback": "Paracetamol 1 g four times daily (maximum 4 g in 24 hours) is standard for a patient over 50 kg with normal liver function."
-    },
-    {
-     "id": "SET2-Q4",
-     "type": "prescribing",
-     "variant": "standard",
-     "marks": 10,
-     "setting": "Emergency Department",
-     "stem_html": "<b>Situation</b><p>You are a Foundation doctor in the Emergency Department.</p><b>Patient Details</b><table class=\"pt\"><tr><td>Name</td><td>Louise Garrity</td></tr><tr><td>Date of birth</td><td>04/10/1988</td></tr><tr><td>Patient Number</td><td>7701 662 150</td></tr></table><b>History</b><p>Ms Garrity has a 2-day history of a swollen, painful left calf. She has had a long flight 1 week ago. She takes no regular medicines, is not pregnant, and has normal renal function and full blood count.</p><b>Investigations</b><table class=\"pt\"><tr><td>Doppler ultrasound</td><td>Proximal deep vein thrombosis of the left leg</td></tr><tr><td>eGFR</td><td>98 mL/min/1.73 m\u00b2</td></tr><tr><td>Weight</td><td>64 kg</td></tr></table>",
-     "task_html": "Prescribe the initial anticoagulant for her new deep vein thrombosis, using a direct oral anticoagulant. Give the initial dose for the first 7 days.",
-     "criteria": [
-      {
-       "field": "medicine",
-       "accepted": [
-        "apixaban 5 mg tablets"
-       ],
-       "marks": 4
-      },
-      {
-       "field": "dose",
-       "accepted": [
-        "10 mg",
-        "2 tablets"
-       ],
-       "marks": 2
-      },
-      {
-       "field": "route",
-       "accepted": [
-        "oral (PO)"
-       ],
-       "marks": 1
-      },
-      {
-       "field": "frequency",
-       "accepted": [
-        "twice daily"
-       ],
-       "marks": 2
-      },
-      {
-       "field": "duration",
-       "accepted": [
-        "7 days"
-       ],
-       "marks": 1
-      }
-     ],
-     "feedback": "Apixaban 10 mg twice daily for 7 days, then 5 mg twice daily. Check the BNF."
-    },
-    {
-     "id": "SET2-Q5",
-     "type": "diagnosis",
-     "marks": 3,
+     "marks": 5,
      "max_select": 3,
      "setting": "Medical assessment unit",
-     "stem_html": "<b>Situation</b><p>You are a Foundation doctor in the medical assessment unit.</p><b>Patient Details</b><table class=\"pt\"><tr><td>Name</td><td>Hannah Doyle</td></tr><tr><td>Date of birth</td><td>19/01/1979</td></tr><tr><td>Patient Number</td><td>3015 884 227</td></tr></table><b>History</b><p>Ms Doyle has had sudden right-sided pleuritic chest pain and breathlessness for 6 hours. She had a long-haul flight 10 days ago and has a swollen right calf. She takes the combined oral contraceptive pill.</p><b>Examination</b><table class=\"pt\"><tr><td>Pulse</td><td>110 beats per minute</td></tr><tr><td>Respiratory rate</td><td>24 per minute</td></tr><tr><td>Oxygen saturation</td><td>91% on air</td></tr><tr><td>Right calf</td><td>Swollen and tender</td></tr></table>",
-     "task_html": "Request the THREE most appropriate tests.",
+     "stem_html": "<b>Situation</b><p>You are a Foundation doctor in the medical assessment unit.</p><b>Patient Details</b><table class=\"pt\"><tr><td>Name</td><td>Example Patient</td></tr><tr><td>Date of birth</td><td>19/01/1979</td></tr><tr><td>Patient Number</td><td>0000 000 001</td></tr></table><b>History</b><p>Sudden right-sided pleuritic chest pain and breathlessness for 6 hours. Long-haul flight 10 days ago, swollen right calf, takes the combined oral contraceptive pill.</p><b>Examination</b><table class=\"pt\"><tr><td>Pulse</td><td>110 beats per minute</td></tr><tr><td>Respiratory rate</td><td>24 per minute</td></tr><tr><td>Oxygen saturation</td><td>91% on air</td></tr></table>",
+     "task_html": "Part 1: Request the THREE most appropriate tests.<br>Part 2: Write the clinical information you would include on the request.",
      "correct": [
       "CT pulmonary angiogram",
       "Chest X-ray (PA)",
       "U&E (urea and electrolytes)"
      ],
-     "feedback": "High clinical probability of PE: CT pulmonary angiogram without waiting for D-dimer, chest X-ray to exclude other causes, and U&E to check renal function before contrast."
-    },
-    {
-     "id": "SET2-Q6",
-     "type": "diagnosis",
-     "marks": 3,
-     "max_select": 3,
-     "setting": "Emergency Department",
-     "stem_html": "<b>Situation</b><p>You are a Foundation doctor in the Emergency Department.</p><b>Patient Details</b><table class=\"pt\"><tr><td>Name</td><td>Dominic Walsh</td></tr><tr><td>Date of birth</td><td>08/08/1985</td></tr><tr><td>Patient Number</td><td>5103 772 640</td></tr></table><b>History</b><p>Mr Walsh has had a sudden, severe headache which peaked within a minute while exercising. He describes it as the worst of his life. He is alert and has no focal neurology.</p><b>Examination</b><table class=\"pt\"><tr><td>Glasgow Coma Scale</td><td>15</td></tr><tr><td>Neck</td><td>Mild stiffness</td></tr><tr><td>Blood pressure</td><td>148/90 mmHg</td></tr></table>",
-     "task_html": "Request the THREE most appropriate initial tests.",
-     "correct": [
-      "CT head (non-contrast)",
-      "Full blood count",
-      "Clotting screen (PT and APTT)"
+     "info_prompt": "Clinical information for the radiologist and laboratory",
+     "info_marks": 2,
+     "info_model": "Suspected pulmonary embolism. 46F, 6 hours of pleuritic chest pain and dyspnoea, tachycardic, SpO2 91% on air, recent long-haul flight, right calf swelling, on combined oral contraceptive. Please perform CTPA; renal function requested before contrast.",
+     "info_points": [
+      "States the suspected diagnosis (pulmonary embolism)",
+      "Gives the relevant risk factors and findings (flight, calf swelling, contraceptive, hypoxia/tachycardia)"
      ],
-     "feedback": "Urgent non-contrast CT head within 6 hours to look for subarachnoid haemorrhage; bloods including FBC and clotting would be sent before any neurosurgical intervention."
-    },
-    {
-     "id": "SET2-Q7",
-     "type": "review",
-     "marks": 4,
-     "marks_A": 2,
-     "marks_B": 2,
-     "setting": "Hospital ward",
-     "stem_html": "<b>Situation</b><p>You are a Foundation doctor on a medical ward.</p><b>Patient Details</b><table class=\"pt\"><tr><td>Name</td><td>Alan Fenwick</td></tr><tr><td>Date of birth</td><td>23/05/1948</td></tr><tr><td>Patient Number</td><td>2299 118 704</td></tr></table><b>History</b><p>Mr Fenwick has atrial fibrillation and osteoarthritis. He is admitted with black stools. His haemoglobin is 84 g/L (baseline 132) and his INR is 3.8.</p><b>Examination</b><table class=\"pt\"><tr><td>Pulse</td><td>104 beats per minute</td></tr><tr><td>Blood pressure</td><td>102/64 mmHg</td></tr></table>",
-     "task_html": "Part A: Tick the medicines that increase his bleeding risk.<br>Part B: Tick the medicine that should be stopped and not restarted because it is not appropriate for this patient.",
-     "prescriptions": [
-      {
-       "medicine": "warfarin 3 mg tablets",
-       "dose": "3 mg",
-       "route": "oral (PO)",
-       "frequency": "at night"
-      },
-      {
-       "medicine": "aspirin 75 mg dispersible tablets",
-       "dose": "75 mg",
-       "route": "oral (PO)",
-       "frequency": "once daily"
-      },
-      {
-       "medicine": "ibuprofen 400 mg tablets",
-       "dose": "400 mg",
-       "route": "oral (PO)",
-       "frequency": "three times daily"
-      },
-      {
-       "medicine": "omeprazole 20 mg capsules",
-       "dose": "20 mg",
-       "route": "oral (PO)",
-       "frequency": "once daily"
-      },
-      {
-       "medicine": "atorvastatin 40 mg tablets",
-       "dose": "40 mg",
-       "route": "oral (PO)",
-       "frequency": "at night"
-      },
-      {
-       "medicine": "paracetamol 500 mg tablets",
-       "dose": "1 g",
-       "route": "oral (PO)",
-       "frequency": "four times daily"
-      }
-     ],
-     "correct": {
-      "A": [
-       0,
-       1,
-       2
-      ],
-      "B": [
-       2
-      ]
-     },
-     "feedback": "Warfarin, aspirin and ibuprofen all increase bleeding risk. The NSAID should be stopped and avoided in a patient with a GI bleed on anticoagulation."
-    },
-    {
-     "id": "SET2-Q8",
-     "type": "freetext",
-     "marks": 4,
-     "setting": "Emergency Department",
-     "stem_html": "<b>Situation</b><p>You are a Foundation doctor in the Emergency Department.</p><b>Patient Details</b><table class=\"pt\"><tr><td>Name</td><td>Chloe Brennan</td></tr><tr><td>Date of birth</td><td>16/03/1999</td></tr><tr><td>Patient Number</td><td>9034 551 226</td></tr></table><b>History</b><p>Chloe was given an intravenous antibiotic 10 minutes ago. She now has a widespread urticarial rash, swollen lips, wheeze and feels faint.</p><b>Examination</b><table class=\"pt\"><tr><td>Pulse</td><td>130 beats per minute</td></tr><tr><td>Blood pressure</td><td>74/40 mmHg</td></tr><tr><td>Oxygen saturation</td><td>90% on air</td></tr><tr><td>Chest</td><td>Wheeze</td></tr></table>",
-     "task_html": "List the immediate steps in her management.",
-     "model_answer": "Anaphylaxis. Call for help, stop the antibiotic, lie her flat with legs raised. Give adrenaline 500 micrograms intramuscularly into the anterolateral thigh (0.5 mL of 1 in 1000), repeat after 5 minutes if no improvement. Give high-flow oxygen and start IV fluid bolus. Then antihistamine and corticosteroid as second-line treatment, with monitoring.",
-     "mark_points": [
-      "Recognises anaphylaxis, stops antibiotic and calls for help",
-      "Adrenaline 500 micrograms IM (0.5 mL of 1 in 1000) into thigh",
-      "Repeat adrenaline after 5 minutes if no improvement",
-      "High-flow oxygen and IV fluid bolus",
-      "Lie flat with legs raised"
-     ],
-     "feedback": "Check the Resuscitation Council UK algorithm."
-    },
-    {
-     "id": "SET2-Q9",
-     "type": "freetext",
-     "marks": 4,
-     "setting": "General Practice",
-     "stem_html": "<b>Situation</b><p>You are a Foundation doctor in a GP surgery.</p><b>Patient Details</b><table class=\"pt\"><tr><td>Name</td><td>Neil Burrows</td></tr><tr><td>Date of birth</td><td>29/09/1960</td></tr><tr><td>Patient Number</td><td>1147 336 889</td></tr></table><b>History</b><p>Mr Burrows has just been diagnosed with type 2 diabetes. His HbA1c is 62 mmol/mol and his renal function is normal. He is starting metformin and asks you about side effects and safety.</p>",
-     "task_html": "List the key counselling points about metformin.",
-     "model_answer": "Take with or just after food to reduce stomach upset; common side effects are nausea, diarrhoea and abdominal discomfort, which often settle. Start at a low dose and increase slowly. Stop temporarily when dehydrated, vomiting or acutely unwell (sick day rules), and before contrast scans. Rarely lactic acidosis; seek help for drowsiness, fast breathing or severe vomiting. Does not usually cause low blood sugar on its own.",
-     "mark_points": [
-      "Take with or after food",
-      "Common GI side effects often settle, start low dose",
-      "Sick day rules - stop when dehydrated or vomiting",
-      "Rare lactic acidosis - when to seek help",
-      "Low risk of hypoglycaemia alone"
-     ],
-     "feedback": "Check the BNF and local guidance."
+     "feedback": "EXAMPLE QUESTION (delete when you add your own). Part 2 is written for the radiologist, not to justify your choice to the examiner."
     }
    ]
+  },
+  {
+   "id": "prescribing",
+   "title": "Prescribing (FP10 and drug charts)",
+   "default_type": "prescribing",
+   "intro": "Write a prescription: medicine, dose, route, frequency and duration.",
+   "questions": []
+  },
+  {
+   "id": "fluids",
+   "title": "IV fluid prescribing",
+   "default_type": "prescribing",
+   "intro": "Prescribe an intravenous fluid: fluid, volume and rate.",
+   "questions": []
+  },
+  {
+   "id": "medication-review",
+   "title": "Medication review (start, stop, change)",
+   "default_type": "review",
+   "intro": "Review a patient's medicines and decide what to stop, start or change.",
+   "questions": []
+  },
+  {
+   "id": "incident",
+   "title": "Incident reports (DATIX / IR1)",
+   "default_type": "form",
+   "intro": "Complete an incident reporting form from the scenario.",
+   "questions": [
+    {
+     "id": "EX-IR-1",
+     "type": "form",
+     "label": "Incident report",
+     "marks": 7,
+     "setting": "Hospital ward",
+     "stem_html": "<b>Situation</b><p>You are a Foundation doctor on a medical ward.</p><b>Details</b><p>At 09:45 a nurse tells you that Mr Okafor, a 74-year-old man, was given furosemide 40 mg at 08:00 by one nurse and again at 09:30 by a second nurse, because the first administration was not signed on the drug chart. He is comfortable. Blood pressure is 118/70 mmHg and his urine output is normal. His recent U&amp;Es were normal.</p>",
+     "task_html": "Complete the incident report form.",
+     "fields": [
+      {
+       "id": "f1",
+       "label": "Type of incident",
+       "kind": "select",
+       "options": [
+        "Medication error",
+        "Patient fall",
+        "Pressure ulcer",
+        "Equipment failure",
+        "Delayed treatment",
+        "Other"
+       ],
+       "correct": "Medication error",
+       "marks": 1
+      },
+      {
+       "id": "f2",
+       "label": "Level of harm",
+       "kind": "select",
+       "options": [
+        "No harm",
+        "Low harm",
+        "Moderate harm",
+        "Severe harm",
+        "Death"
+       ],
+       "correct": "No harm",
+       "marks": 1
+      },
+      {
+       "id": "f3",
+       "label": "Description of what happened",
+       "kind": "textarea",
+       "marks": 3,
+       "model": "Mr Okafor was given furosemide 40 mg at 08:00 and again at 09:30 because the first dose was not signed on the drug chart. Doses were given by two different nurses. The patient remained well with normal blood pressure and urine output.",
+       "points": [
+        "States the drug, dose and the two administration times",
+        "Gives the cause (first dose not documented on the drug chart)",
+        "Factual and objective, no blame"
+       ]
+      },
+      {
+       "id": "f4",
+       "label": "Immediate action taken",
+       "kind": "textarea",
+       "marks": 2,
+       "model": "Reviewed the patient, checked observations, repeated U&Es, informed the nurse in charge and the senior doctor, and informed the patient.",
+       "points": [
+        "Patient assessed and monitored (observations, U&Es)",
+        "Appropriate people informed (senior, nurse in charge, patient)"
+       ]
+      }
+     ],
+     "feedback": "EXAMPLE QUESTION (delete when you add your own). Incident reports should be factual and describe what happened, not who is to blame."
+    }
+   ]
+  },
+  {
+   "id": "ecg-xray",
+   "title": "ECG and X-ray interpretation",
+   "default_type": "form",
+   "intro": "Interpret an ECG or X-ray and document your findings and diagnosis.",
+   "questions": [
+    {
+     "id": "EX-ECG-1",
+     "type": "form",
+     "label": "ECG / X-ray",
+     "marks": 4,
+     "setting": "Emergency Department",
+     "stem_html": "<b>Situation</b><p>You are a Foundation doctor in the Emergency Department.</p><b>History</b><p>A 68-year-old man has had 3 hours of palpitations. He is alert with a blood pressure of 128/76 mmHg.</p><b>ECG findings (described for this example; in your own questions attach the ECG image)</b><table class=\"pt\"><tr><td>Rate</td><td>About 140 per minute</td></tr><tr><td>Rhythm</td><td>Irregularly irregular</td></tr><tr><td>P waves</td><td>Not seen</td></tr><tr><td>QRS</td><td>Narrow</td></tr><tr><td>ST segments</td><td>No ST elevation or depression</td></tr></table>",
+     "task_html": "Document your interpretation of the ECG and the most likely diagnosis.",
+     "fields": [
+      {
+       "id": "f1",
+       "label": "ECG interpretation",
+       "kind": "textarea",
+       "marks": 3,
+       "model": "Fast (about 140/min), irregularly irregular rhythm with no P waves and narrow QRS complexes. No acute ST changes.",
+       "points": [
+        "Fast rate",
+        "Irregularly irregular rhythm, no P waves",
+        "Narrow QRS, no ischaemic ST changes"
+       ]
+      },
+      {
+       "id": "f2",
+       "label": "Most likely diagnosis",
+       "kind": "text",
+       "marks": 1,
+       "model": "Atrial fibrillation with a fast ventricular rate",
+       "points": [
+        "Atrial fibrillation"
+       ]
+      }
+     ],
+     "feedback": "EXAMPLE QUESTION (delete when you add your own)."
+    }
+   ]
+  },
+  {
+   "id": "discharge",
+   "title": "Discharge summaries",
+   "default_type": "form",
+   "intro": "Write a discharge summary for a patient going home.",
+   "questions": [
+    {
+     "id": "EX-DC-1",
+     "type": "form",
+     "label": "Discharge summary",
+     "marks": 8,
+     "setting": "Hospital ward",
+     "stem_html": "<b>Situation</b><p>You are a Foundation doctor completing a discharge summary.</p><b>Details</b><p>A 58-year-old woman was admitted with 3 days of fever, cough and right-sided chest pain. Chest X-ray showed right lower zone consolidation, CRP 190 on admission, CURB-65 score 1. She received IV amoxicillin for 48 hours then oral amoxicillin, and her CRP fell to 40. She is well, afebrile and eating. She has no allergies. She will complete 5 days of amoxicillin in total.</p>",
+     "task_html": "Complete the discharge summary for her GP.",
+     "fields": [
+      {
+       "id": "f1",
+       "label": "Diagnosis",
+       "kind": "text",
+       "marks": 1,
+       "model": "Community-acquired pneumonia (low severity, CURB-65 score 1)",
+       "points": [
+        "Pneumonia"
+       ]
+      },
+      {
+       "id": "f2",
+       "label": "Progress in hospital",
+       "kind": "textarea",
+       "marks": 3,
+       "model": "Treated with IV amoxicillin for 48 hours then switched to oral amoxicillin. Fever settled and CRP fell from 190 to 40.",
+       "points": [
+        "Admission presentation summarised",
+        "Treatment given (IV then oral amoxicillin)",
+        "Response (fever settled, CRP fell)"
+       ]
+      },
+      {
+       "id": "f3",
+       "label": "Medication on discharge",
+       "kind": "textarea",
+       "marks": 2,
+       "model": "Amoxicillin 500 mg three times daily to complete 5 days in total. No other changes.",
+       "points": [
+        "Names amoxicillin with dose and frequency",
+        "States the stop date or total duration"
+       ]
+      },
+      {
+       "id": "f4",
+       "label": "Follow-up and actions for the GP",
+       "kind": "textarea",
+       "marks": 2,
+       "model": "Return if symptoms worsen. Consider repeat chest X-ray after 6 weeks. Safety-net advice given.",
+       "points": [
+        "Safety-netting or review advice",
+        "Follow-up chest X-ray if appropriate"
+       ]
+      }
+     ],
+     "feedback": "EXAMPLE QUESTION (delete when you add your own)."
+    }
+   ]
+  },
+  {
+   "id": "notes",
+   "title": "Clinical notes (ward round entries)",
+   "default_type": "form",
+   "intro": "Summarise a ward round into an entry for the medical notes.",
+   "questions": [
+    {
+     "id": "EX-NOTES-1",
+     "type": "form",
+     "label": "Clinical notes",
+     "marks": 5,
+     "setting": "Hospital ward",
+     "stem_html": "<b>Situation</b><p>You are a Foundation doctor on the surgical ward round.</p><b>Ward round</b><p>Day 2 after laparoscopic appendicectomy. A 24-year-old man. He feels better, pain 2/10, passed flatus, tolerating fluids. Temperature 36.8 C, pulse 72, blood pressure 118/74, wounds clean. Abdomen soft, mild tenderness at the port sites. Plan from the consultant: start oral diet, stop IV fluids, regular paracetamol, discharge tomorrow if well.</p>",
+     "task_html": "Write the entry in the medical notes for this ward round.",
+     "fields": [
+      {
+       "id": "f1",
+       "label": "Medical notes entry",
+       "kind": "textarea",
+       "marks": 5,
+       "model": "Day 2 post laparoscopic appendicectomy. Feels better, pain 2/10, passed flatus, tolerating fluids. Obs normal, afebrile. Wounds clean, abdomen soft, mild port-site tenderness. Plan: diet, stop IV fluids, regular paracetamol, discharge tomorrow if well.",
+       "points": [
+        "Day and procedure stated",
+        "Symptoms recorded (pain, flatus, oral intake)",
+        "Observations and examination findings",
+        "Plan: diet, stop IV fluids, analgesia",
+        "Plan for discharge"
+       ]
+      }
+     ],
+     "feedback": "EXAMPLE QUESTION (delete when you add your own)."
+    }
+   ]
+  },
+  {
+   "id": "other",
+   "title": "Other written tasks",
+   "default_type": "freetext",
+   "intro": "Free-text questions that do not fit the other sections.",
+   "questions": []
   }
  ]
 }
