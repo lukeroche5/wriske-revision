@@ -1,4 +1,4 @@
-# Risky Revision
+# Wriske Revision
 
 Unofficial student revision tool for prescribing practice, with original practice questions.
 It is not affiliated with or endorsed by any assessment body.
