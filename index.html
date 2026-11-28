@@ -10,7 +10,7 @@ window.fetch=async function(u,o){
     if(u==='/api/attempt'){var at=rd();try{at.push(JSON.parse(o.body));localStorage.setItem(KA,JSON.stringify(at.slice(-200)))}catch(e){}return J({ok:true})}
     return J({error:'Editing questions is disabled on the website.'},403)}
   return real(u,o)}})();
-</script><meta charset="utf-8"><title>Prescribing Practice</title>
+</script><meta charset="utf-8"><title>Risky Revision</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
 :root{--teal:#17829a;--banner:#bdeaf6;--page:#f0f0f0;--stem:#f5fcff;--panel:#ebebeb;--next:#5bc0de;--c-diag:#c53bb8;--c-free:#ff6a00;--c-pres:#00a651;--c-rev:#1a5bc4}
@@ -148,7 +148,7 @@ input.txt,select.txt,textarea.txt{width:100%;padding:6px;border:1px solid #bbb;f
 .sect{font-weight:bold;color:#fff;background:#124f6b;padding:4px 8px;margin:16px 0 6px;font-size:13px}
 @media(max-width:900px){.addwrap{flex-direction:column}.side{position:static;flex:none;width:100%;max-height:200px}}
 </style></head><body>
-<header class="top"><div class="in"><div class="logo">PRESCRIBING<br>PRACTICE</div>
+<header class="top"><div class="in"><div class="logo">RISKY<br>REVISION</div>
 <nav><a id="nav-home" onclick="goHome()">HOME</a></nav></div></header>
 <div class="wrap" id="app">Loading...</div>
 <script>
