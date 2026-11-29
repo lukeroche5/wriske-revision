@@ -1,14 +1,34 @@
 <!doctype html>
 <html lang="en"><head><script>
-(function(){var KA='pa_attempts_v1',real=window.fetch.bind(window);
+(function(){var KA='pa_attempts_v1',KU='wr_my_questions_v1',real=window.fetch.bind(window);
 function J(x,s){return new Response(JSON.stringify(x),{status:s||200,headers:{'Content-Type':'application/json'}})}
 function rd(){try{return JSON.parse(localStorage.getItem(KA)||'[]')}catch(e){return[]}}
+function U(){try{var u=JSON.parse(localStorage.getItem(KU)||'{}');u.papers=u.papers||{};u.newPapers=u.newPapers||[];u.hidden=u.hidden||{};return u}catch(e){return{papers:{},newPapers:[],hidden:{}}}}
+function sU(u){try{localStorage.setItem(KU,JSON.stringify(u));return true}catch(e){return false}}
+var BASE=null;
+async function base(){if(!BASE){var r=await real('questions.json',{cache:'no-cache'});BASE=(await r.json()).papers}return BASE}
+function merge(b,u){var out=b.map(function(p){var hid=u.hidden[p.id]||[],mine=u.papers[p.id]||[],ids={};mine.forEach(function(q){ids[q.id]=1});
+    var qs=p.questions.filter(function(q){return hid.indexOf(q.id)<0&&!ids[q.id]}).concat(mine);return Object.assign({},p,{questions:qs})});
+  u.newPapers.forEach(function(p){out.push(Object.assign({},p,{questions:(u.papers[p.id]||[])}))});return out}
 window.fetch=async function(u,o){
   if(typeof u==='string'&&u.indexOf('/api/')===0){
-    if(u==='/api/data'){var a=await Promise.all([real('questions.json'),real('lists.json')]);
-      var q=await a[0].json(),l=await a[1].json();return J({papers:q.papers,lists:l,attempts:rd()})}
-    if(u==='/api/attempt'){var at=rd();try{at.push(JSON.parse(o.body));localStorage.setItem(KA,JSON.stringify(at.slice(-200)))}catch(e){}return J({ok:true})}
-    return J({error:'Editing questions is disabled on the website.'},403)}
+    var body={};try{body=o&&o.body?JSON.parse(o.body):{}}catch(e){}
+    if(u==='/api/data'){var a=await Promise.all([base(),real('lists.json')]);var l=await a[1].json();
+      return J({papers:merge(a[0],U()),lists:l,attempts:rd()})}
+    if(u==='/api/attempt'){var at=rd();try{at.push(body);localStorage.setItem(KA,JSON.stringify(at.slice(-200)))}catch(e){}return J({ok:true})}
+    if(u==='/api/add'){var q=body.question;if(!q||!q.id||!q.type||q.stem_html===undefined)return J({error:'That question is missing its id, type or text'},400);
+      var b=await base(),us=U(),pid=body.paperId,all=merge(b,us),paper=all.find(function(p){return p.id===pid});
+      if(!paper){var t=(body.newPaperTitle||'').trim()||'My questions';pid='my-'+Date.now();us.newPapers.push({id:pid,title:t,intro:'Your own practice questions (saved only in this browser).'});paper={id:pid,questions:[]}}
+      var rid=body.replaceId;if(paper.questions.some(function(x){return x.id===q.id&&x.id!==rid}))return J({error:'A question with that id already exists in this paper'},400);
+      var mine=us.papers[pid]=us.papers[pid]||[];
+      if(rid){var bp=b.find(function(p){return p.id===pid});if(bp&&bp.questions.some(function(x){return x.id===rid})&&rid!==q.id){(us.hidden[pid]=us.hidden[pid]||[]).push(rid)}
+        mine=us.papers[pid]=mine.filter(function(x){return x.id!==rid})}
+      mine.push(q);if(!sU(us))return J({error:'Could not save in this browser (storage is full or blocked)'},400);return J({ok:true,paperId:pid})}
+    if(u==='/api/delete'){var b2=await base(),us2=U(),p2=body.paperId;
+      if(us2.papers[p2])us2.papers[p2]=us2.papers[p2].filter(function(x){return x.id!==body.questionId});
+      if(b2.some(function(p){return p.id===p2&&p.questions.some(function(x){return x.id===body.questionId})}))(us2.hidden[p2]=us2.hidden[p2]||[]).push(body.questionId);
+      sU(us2);return J({ok:true})}
+    return J({error:'Not available on the website.'},403)}
   return real(u,o)}})();
 </script><meta charset="utf-8"><title>Wriske Revision</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -152,7 +172,7 @@ input.txt,select.txt,textarea.txt{width:100%;padding:6px;border:1px solid #bbb;f
 .sec .sh{font-weight:bold;color:#124f6b;font-size:16px}.sec p{margin:6px 0;font-size:13px;color:#445}.sec small{color:#667;display:block;margin-bottom:8px}
 </style></head><body>
 <header class="top"><div class="in"><div class="logo">WRISKE<br>REVISION</div>
-<nav><a id="nav-home" onclick="goHome()">HOME</a></nav></div></header>
+<nav><a id="nav-home" onclick="goHome()">HOME</a><a id="nav-add" onclick="goAdd()">ADD QUESTIONS</a></nav></div></header>
 <div class="wrap" id="app">Loading...</div>
 <script>
 const $=(s,r=document)=>r.querySelector(s);
@@ -515,9 +535,9 @@ function goAdd(){
 }
 function addView(mode){
   $('#app').innerHTML=`<div class="addwrap"><div class="side" id="side"></div><div class="card" style="flex:1;min-width:0;margin:0"><h2 style="margin-top:0;color:#124f6b">${EDIT?'Editing '+esc(EDIT.qid):'Add a question'}</h2>
-  <div class="tabs" style="justify-content:flex-start"><div class="tab ${mode==='form'?'on':''}" onclick="collect();addView('form')">Form</div><div class="tab ${mode==='paste'?'on':''}" onclick="addView('paste')">Paste import</div><div class="tab ${mode==='json'?'on':''}" onclick="addView('json')">Advanced (JSON)</div></div>
+  <div class="tabs" style="justify-content:flex-start"><div class="tab ${mode==='form'?'on':''}" onclick="collect();addView('form')">Form</div><div class="tab ${mode==='paste'?'on':''}" onclick="addView('paste')">Paste import</div><div class="tab ${mode==='json'?'on':''}" onclick="addView('json')">Advanced (JSON)</div><div class="tab ${mode==='ai'?'on':''}" onclick="addView('ai')">AI helper</div></div>
   <div id="am0"></div></div></div>`;
-  mode==='form'?formUI():mode==='paste'?pasteUI():jsonUI();listQ();
+  mode==='form'?formUI():mode==='paste'?pasteUI():mode==='ai'?aiUI():mode==='pub'?pubUI():jsonUI();listQ();
 }
 function newQ(){EDIT=null;FM=newFM();addView('form');window.scrollTo(0,0)}
 function findQ(pid,qid){const p=DATA.papers.find(x=>x.id===pid);return p&&p.questions.find(x=>x.id===qid)}
@@ -713,6 +733,18 @@ Gives the key findings
 First mark point
 Second mark point
 ---
+@type: form
+@id: M6
+@section: Incident reports
+@label: Incident report
+@situation: You are a Foundation doctor on a ward.
+@text: Details of what happened...
+@task: Complete the incident report form.
+@fields:
+Type of incident | select | 1 | Medication error | Medication error ; Fall ; Pressure ulcer ; Other
+Description of what happened | textarea | 3 | Model answer in one line | First mark point ; Second mark point ; Third mark point
+Immediate action taken | textarea | 2 | Model answer in one line | Patient assessed ; Senior informed
+---
 @type: review
 @id: M5
 @rx:
@@ -720,23 +752,146 @@ ramipril 5 mg capsules | 5 mg | oral (PO) | once daily | A
 ibuprofen 400 mg tablets | 400 mg | oral (PO) | three times daily | B
 @marksA: 2
 @marksB: 2`;
+
+
+/* ---------- Publish to the website ---------- */
+async function pubCall(path,body){const r=await fetch(path,{method:'POST',headers:{'X-Publish':'1'},body:JSON.stringify(body||{})});return {ok:r.ok,...(await r.json())}}
+async function pubUI(){
+  const st=await (await fetch('/api/publish/status')).json();
+  const total=st.sections.reduce((a,s)=>a+s[1],0);
+  $('#am0').innerHTML=`<p>Sends the questions on this computer to the website so other students see them. It replaces the website's questions with the ones you have here, so anything you delete here is removed from the website too.</p>
+  <div class="dx" style="padding:10px 14px;margin:8px 0"><b>${total} question${total===1?'':'s'} ready to publish</b>
+  <table class="t" style="margin-top:6px">${st.sections.map(s=>`<tr><td>${esc(s[0])}</td><td style="width:90px">${s[1]}</td></tr>`).join('')}</table></div>
+  <p class="warn" style="color:#8a1c1c"><b>Only publish questions you wrote yourself or that are fully original.</b> The website is public.</p>
+  <p><button class="btn" id="pubgo" ${st.configured?'':'disabled'} onclick="pubGo()">PUBLISH TO WEBSITE</button> <span id="pubmsg"></span></p>
+  <hr style="margin:16px 0">
+  <h4 style="margin:0 0 6px">${st.configured?'GitHub access: saved on this computer':'One-time setup: GitHub access token'}</h4>
+  <ol style="margin:6px 0 10px 18px;line-height:1.6">
+   <li>On GitHub open <b>Settings → Developer settings → Personal access tokens → Fine-grained tokens → Generate new token</b>.</li>
+   <li>Name it <i>Wriske publisher</i>. Set an expiry. Under <b>Repository access</b> choose <b>Only select repositories</b> and pick <b>${esc(st.repo.split('/')[1])}</b>.</li>
+   <li>Under <b>Permissions → Repository permissions</b> set <b>Contents</b> to <b>Read and write</b>, then press <b>Generate token</b> and copy it.</li>
+   <li>Paste it below and press <b>SAVE TOKEN</b>. It is saved only in a file next to this program (<code>github_token.txt</code>) and is used only to talk to GitHub. Do not share it or give it to anyone, including an AI.</li></ol>
+  <div style="display:flex;gap:8px;align-items:center"><input class="txt" id="tok" type="password" autocomplete="off" placeholder="Paste token here" style="flex:1"><button class="btn blue" onclick="pubTok()">SAVE TOKEN</button>${st.configured?'<button class="btn grey" onclick="pubTok(true)">REMOVE TOKEN</button>':''}</div>
+  <p id="tokmsg"></p>`;
+}
+async function pubTok(remove){const m=$('#tokmsg');m.innerHTML='Checking...';
+  const r=await pubCall('/api/publish/token',{token:remove?'':$('#tok').value});
+  m.innerHTML='<b style="color:'+(r.ok?'#0a8f4d':'#b42318')+'">'+esc(r.message||r.error||'')+'</b>';if(r.ok)setTimeout(pubUI,900)}
+async function pubGo(){if(!confirm('Publish your questions to the website now? This replaces the questions currently on the website.'))return;
+  const b=$('#pubgo'),m=$('#pubmsg');b.disabled=true;m.innerHTML='Publishing...';
+  const r=await pubCall('/api/publish');b.disabled=false;
+  m.innerHTML='<b style="color:'+(r.ok?'#0a8f4d':'#b42318')+'">'+esc(r.message||r.error||'')+'</b>'+(r.ok?' <a href="'+SITE_PUB+'" target="_blank">Open website</a>':'')}
+let SITE_PUB='';fetch('/api/publish/status').then(r=>r.json()).then(s=>SITE_PUB=s.site).catch(()=>{});
+/* ---------- AI helper: a prompt you can give to any AI so it writes questions in the import format ---------- */
+function aiTypeName(p){return p.id==='fluids'?'fluid':({diagnosis:'request tests',prescribing:'prescribing',review:'review',form:'form',freetext:'free text'})[p.default_type]||'free text'}
+function aiPrompt(){
+  const secs=DATA.papers.map(p=>'- "'+p.title+'"  (usually @type: '+aiTypeName(p)+')').join('\n');
+  return `You are helping a UK medical student build practice questions for a written clinical skills exam (WriSkE style). The questions are used in a personal practice tool.
+
+RULES
+1. Write ORIGINAL questions only. Invent new patients, names, dates and numbers. Do not copy, reproduce or closely paraphrase any real exam, past paper, textbook or question bank.
+2. UK practice only: NHS, BNF and NICE guidance, metric units, UK drug names. Doses, routes and frequencies must be correct and safe. If you are not sure something is right, leave that question out.
+3. Every question needs a scenario, a clear task, a model answer and marks. Make mark points specific and checkable (for example "States the drug, dose and frequency"), not vague.
+4. Give the questions in ONE code block, in the format below, with a line containing only --- between questions. Write nothing outside the code block.
+5. Give each question a short unique @id (for example INV-101, RX-101, FL-101, REV-101, IR-101, ECG-101, DC-101, NOTE-101) and a @section line using one of the section names below exactly.
+
+SECTIONS
+${secs}
+
+FORMAT
+Each part starts on a new line with @name: and carries on until the next @name:. Common parts for every question:
+@type: (request tests | free text | prescribing | fluid | review | form)
+@id: unique id
+@section: section name from the list above
+@setting: optional, for example "Medical assessment unit"
+@situation: one sentence on who you are and where
+@patient: Name | DD/MM/YYYY | patient number   (invented)
+@text: history and examination (can run over several lines)
+@task: what the candidate has to do
+@feedback: short explanation shown with the model answer
+
+1) request tests  (choose investigations; marks = one per correct test)
+@correct:
+one test name per line
+@max: how many tests the candidate may select
+Optional second part (clinical information for the request, self-marked):
+@info: prompt text   @infomarks: 2   @infomodel: model answer   @infopoints: one mark point per line
+
+2) prescribing  (marking lines; "=" gives the marks; "|" separates accepted alternatives)
+@medicine: nitrofurantoin 100 mg modified-release capsules = 4
+@dose: 100 mg = 2
+@route: oral (PO) = 1
+@frequency: twice daily | 12 hourly = 2
+@duration: 3 days = 1
+
+3) fluid  (IV fluid prescription)
+@fluid: sodium chloride 0.9% | Hartmann's solution = 3
+@volume: 500 mL = 2
+@duration: 4 hours = 1
+
+4) review  (decide which current medicines to stop or change)
+@rx:
+medicine | dose | route | frequency | A
+(one line per current medicine; put A or B or A B at the end of the lines that are the correct answer for part A and part B)
+@marksA: 2
+@marksB: 2
+
+5) free text  (written answer, self-marked)
+@model: model answer
+@points:
+one mark point per line
+@marks: total marks
+
+6) form  (incident report, ECG or X-ray report, discharge summary, clinical notes)
+@label: Incident report   (or ECG / X-ray, Discharge summary, Clinical notes, Written form)
+@fields:
+Label | kind | marks | model answer on one line | mark point 1 ; mark point 2 ; mark point 3
+kind is text, textarea or select. For a select field the last part is the list of options instead of mark points, and the model answer is the correct option, for example:
+Type of incident | select | 1 | Medication error | Medication error ; Fall ; Pressure ulcer ; Other
+
+If a question needs an image (an ECG or an X-ray), describe in @text what the image shows and add the line "IMAGE NEEDED: description" at the end of @text so the student can attach a suitable image afterwards.`;
+}
+function aiTestList(){const P=prep(DATA.lists.test_catalogue);
+  return 'TEST LIST for "request tests" questions. In @correct use the text BEFORE the " — " exactly as written (the part after " — " only shows where it sits in the menu).\n\n'+Object.entries(P.flat).map(([k,p])=>k+' — '+p.join(' > ')).join('\n')}
+function aiUI(){
+  $('#am0').innerHTML=`<p>Give this to any AI chatbot. It asks the AI to write <b>original</b> questions in the format this tool can import. Paste the AI's reply into the <b>Paste import</b> tab and press <b>CHECK ONLY</b> first. Anything it could not match is listed so you can fix it.</p>
+  <ol style="margin:6px 0 10px 18px;line-height:1.6"><li>Press <b>Copy prompt</b> and paste it into the AI.</li>
+  <li>Then tell the AI what to write, for example: <i>"Write 5 prescribing questions on antibiotics for urinary tract infection, hardest first."</i></li>
+  <li>For <b>request tests</b> questions also press <b>Copy test list</b> and paste it in after the prompt, so test names match exactly.</li>
+  <li>Check every clinical fact and dose yourself against the BNF before relying on a question.</li></ol>
+  <p><button class="btn" onclick="copyTxt(aiPrompt(),this)">COPY PROMPT</button> <button class="btn blue" onclick="copyTxt(aiTestList(),this)">COPY TEST LIST</button> <button class="btn grey" onclick="addView('paste')">GO TO PASTE IMPORT</button></p>
+  <label><b>Prompt (preview)</b></label><textarea class="txt" id="aip" readonly style="height:360px;font-family:monospace;font-size:12px"></textarea>`;
+  $('#aip').value=aiPrompt();
+}
+function copyTxt(t,btn){const done=()=>{const o=btn.textContent;btn.textContent='COPIED';setTimeout(()=>btn.textContent=o,1500)};
+  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(done,()=>{fb()});else fb();
+  function fb(){const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();try{document.execCommand('copy');done()}catch(e){alert('Copy failed - select the text and copy it yourself')}a.remove()}}
 function pasteUI(){
   $('#am0').innerHTML=`<p>Paste your own questions here as plain text and they are converted for you. Separate questions with a line containing only <code>---</code>. Each part starts with <code>@name:</code>; text after it (including later lines) belongs to that part. For prescribing, write <code>@medicine: accepted answer | another accepted answer = marks</code>. For review, each <code>@rx</code> line is <code>medicine | dose | route | frequency | A</code> (use A, B or A B for the correct parts). Test names are matched to the test list.</p>
   <div class="grid2"><div><label><b>Add to section</b></label><select class="txt" id="pp"><option value="">+ New section…</option>${DATA.papers.map(p=>`<option value="${p.id}">${esc(p.title)}</option>`).join('')}</select></div><div id="np"><label><b>New section title</b></label><input class="txt" id="npt" value="New section"></div></div>
   <label style="display:block;margin-top:6px"><input type="checkbox" id="prep"> Replace existing questions that have the same ID (use this to re-import after fixing a typo)</label>
   <label style="display:block;margin-top:8px"><b>Your questions</b> <a href="#" onclick="$('#pt').value=PASTE_HELP;return false">(insert example)</a></label>
+  <p style="margin:6px 0"><b>Or upload a file:</b> <input type="file" id="pf" accept=".txt,.md,.json,text/plain,application/json"> <small>(a .txt file in the format from the AI helper, or a .json file)</small></p>
   <textarea class="txt" id="pt" style="height:380px;font-family:monospace"></textarea>
   <div class="actbar"><button class="btn" onclick="pasteImport()">IMPORT QUESTIONS</button> <button class="btn blue" onclick="pasteImport(true)">CHECK ONLY (don't save)</button> <span id="am"></span></div>`;
   $('#pp').onchange=()=>$('#np').style.display=$('#pp').value?'none':'block';
+  $('#pf').onchange=e=>{const f=e.target.files[0];if(!f)return;if(f.size>6000000){$('#am').innerHTML='<span class="warn">That file is too large (over 6 MB)</span>';return}
+    const r=new FileReader();r.onload=()=>{$('#pt').value=String(r.result).replace(/^\uFEFF/,'');$('#am').innerHTML='<b style="color:#0a8f4d">Loaded '+esc(f.name)+'.</b> Press CHECK ONLY to test it, then IMPORT QUESTIONS.'};r.readAsText(f)}
 }
+function autoId(t){const have=new Set();DATA.papers.forEach(p=>(p.questions||[]).forEach(q=>have.add(q.id)));
+  const pre=((t||'Q').replace(/[^A-Za-z]/g,'').slice(0,3)||'Q').toUpperCase();window._aid=window._aid||0;let id;do{id=pre+'-'+Date.now().toString(36).slice(-4).toUpperCase()+(++window._aid)}while(have.has(id));return id}
 function parseBlock(txt,F,low){
   const f={},order=[];let cur=null;
   txt.split('\n').forEach(l=>{const m=l.match(/^@(\w+)\s*:\s?(.*)$/);if(m){cur=m[1].toLowerCase();f[cur]=m[2];order.push(cur)}else if(cur)f[cur]+='\n'+l});
   Object.keys(f).forEach(k=>f[k]=f[k].replace(/^\n+|\s+$/g,''));
-  const warns=[],id=(f.id||'').trim();if(!id)throw new Error('missing @id');
+  const warns=[];let id=(f.id||'').trim();if(!id)id=autoId(f.type);
   let t=(f.type||'').toLowerCase().replace(/[^a-z]/g,'');
-  t=t.startsWith('request')||t.startsWith('diag')?'diagnosis':t.startsWith('free')?'freetext':t.startsWith('rev')||t.startsWith('presrev')?'review':t.startsWith('fluid')?'fluid':t.startsWith('presc')?'prescribing':'';
-  if(!t)throw new Error(id+': unknown @type');
+  t=/^(form|written|incident|ecg|xray|discharge|notes|clinicalnotes)/.test(t)?'form':t.startsWith('request')||t.startsWith('diag')?'diagnosis':t.startsWith('free')?'freetext':t.startsWith('rev')||t.startsWith('presrev')?'review':t.startsWith('fluid')?'fluid':t.startsWith('presc')?'prescribing':'';
+  const has=k=>(f[k]||'').trim();
+  if(!t){t='freetext';warns.push(id+': type not recognised - imported as a written answer')}
+  else if((t==='diagnosis'&&!has('correct'))||(t==='form'&&!has('fields'))||(t==='review'&&!has('rx'))||(t==='fluid'&&!['fluid','volume','duration'].some(has))||(t==='prescribing'&&!['medicine','dose','route','frequency','duration'].some(has))){
+    t='freetext';warns.push(id+': no marking details supplied - imported as a written answer to self-mark')}
+  if(t==='freetext'&&!has('model')){f.model=has('source_content')||'No model answer supplied.'}
   const pt=(f.patient||'').split('|').map(x=>x.trim());
   const q={id,type:t==='fluid'?'prescribing':t,marks:0,
     stem_html:(f.situation?'<b>Situation</b>'+paraHTML(f.situation):'')+(f.patient?ptHTML(pt[0],pt[1],pt[2]):'')+paraHTML(f.text||''),
@@ -748,9 +903,17 @@ function parseBlock(txt,F,low){
       let hit=low[key];if(!hit){const c=Object.keys(low).filter(k=>norm(k)===norm(key));if(c.length===1)hit=low[c[0]]}
       let amb=false;if(!hit){const c=Object.keys(low).filter(k=>norm(lbl(k))===norm(key));if(c.length===1)hit=low[c[0]];else if(c.length>1){amb=true;warns.push(id+': "'+n+'" appears in more than one place - use one of: '+c.map(k=>low[k]).join('; '))}}
       if(!hit&&!amb){const c=Object.keys(low).filter(k=>norm(k).includes(norm(key)));if(c.length===1){hit=low[c[0]];warns.push(id+': "'+n+'" matched to "'+hit+'" - check this is right')}}if(!hit&&!amb)warns.push(id+': test not found in list: "'+n+'"');return hit||n});
+    const bad=q.correct.filter(n=>!F[n]);if(bad.length)throw new Error(id+': not saved - these tests are not in the list or appear in more than one place (see above): '+bad.join('; '));
     if(!q.correct.length)throw new Error(id+': no @correct tests');q.max_select=+f.max||q.correct.length;q.marks=q.correct.length;
     if(f.info){q.info_prompt=f.info;q.info_marks=+f.infomarks||2;q.info_model=f.infomodel||'';q.info_points=lines('infopoints');q.marks+=q.info_marks}}
-  else if(t==='freetext'){if(!f.model)throw new Error(id+': missing @model');q.model_answer=f.model;q.mark_points=lines('points');q.marks=+f.marks||q.mark_points.length||4}
+  else if(t==='form'){
+    q.label=(f.label||'Written form').trim();
+    const rows=lines('fields').map(l=>l.split('|').map(x=>x.trim()));if(!rows.length)throw new Error(id+': a form needs @fields lines: Label | text, textarea or select | marks | model answer (or correct option) | point 1 ; point 2 (or option 1 ; option 2)');
+    q.fields=rows.map((r,i)=>{if(!r[0])throw new Error(id+': field '+(i+1)+' has no label');const kind=/^sel/i.test(r[1]||'')?'select':/^(text|line|short)$/i.test(r[1]||'')?'text':'textarea',marks=+r[2]||1,parts=(r[4]||'').split(';').map(x=>x.trim()).filter(Boolean);
+      if(kind==='select'){if(!r[3]||parts.length<2)throw new Error(id+': drop-down field "'+r[0]+'" needs a correct option and at least two options');if(!parts.includes(r[3]))warns.push(id+': correct option for "'+r[0]+'" is not in its option list - added it');return{id:'f'+(i+1),label:r[0],kind:'select',marks,options:parts.includes(r[3])?parts:parts.concat(r[3]),correct:r[3]}}
+      return{id:'f'+(i+1),label:r[0],kind,marks,model:r[3]||'',points:parts}});
+    q.marks=q.fields.reduce((a,x)=>a+(x.marks||0),0)}
+  else if(t==='freetext'){if(!f.model)throw new Error(id+': missing @model');q.model_answer=f.model;q.mark_points=lines('points');q.marks=(+f.marks>0?+f.marks:0)||q.mark_points.length||4}
   else if(t==='review'){
     const rows=lines('rx').map(l=>l.split('|').map(x=>x.trim()));if(!rows.length)throw new Error(id+': no @rx lines');
     q.prescriptions=rows.map(r=>({medicine:r[0]||'',dose:r[1]||'',route:r[2]||'',frequency:r[3]||''}));
@@ -762,19 +925,31 @@ function parseBlock(txt,F,low){
     q.criteria=fields.filter(k=>f[k]).map(k=>{const m=f[k].match(/^(.*?)(?:\s*=\s*(\d+))?\s*$/s);
       return{field:k,accepted:m[1].split('|').map(x=>x.trim()).filter(Boolean),marks:+(m[2]||1)}});
     if(!q.criteria.length)throw new Error(id+': no marking lines (@medicine, @dose...)');q.marks=q.criteria.reduce((a,c)=>a+c.marks,0)}
-  return {q,warns};
+  return {q,warns,section:(f.section||'').trim()};
 }
+function findSection(s){if(!s)return '';const n=x=>x.toLowerCase().replace(/[^a-z0-9]+/g,' ').trim(),k=n(s);
+  const p=DATA.papers.find(p=>p.id===s||n(p.title)===k)||DATA.papers.find(p=>n(p.title).includes(k)||k.includes(n(p.title)));return p?p.id:null}
 async function pasteImport(check){
   const out=$('#am'),F=flatTests(DATA.lists.test_catalogue),low={};Object.keys(F).forEach(n=>low[n.toLowerCase()]=n);
-  const blocks=$('#pt').value.split(/^\s*---\s*$/m).map(b=>b.trim()).filter(Boolean);
+  const raw=$('#pt').value.trim();let blocks;
+  if(/^[\[{]/.test(raw)){try{const j=JSON.parse(raw);blocks=Array.isArray(j)?j:j.questions?j.questions:j.papers?j.papers.flatMap(p=>(p.questions||[]).map(q=>({...q,section:q.section||p.title}))):[j]}
+    catch(e){out.innerHTML='<span class="warn">That is not valid JSON: '+esc(e.message)+'</span>';return}}
+  else blocks=raw.split(/^\s*---\s*$/m).map(b=>b.trim()).filter(Boolean);
   if(!blocks.length){out.innerHTML='<span class="warn">Paste some questions first</span>';return}
   let ok=0,msgs=[],pid=$('#pp').value;
-  for(const b of blocks){
-    try{const {q,warns}=parseBlock(b,F,low);msgs.push(...warns);
-      if(check===true){ok++;msgs.push(q.id+': '+q.type+(q.variant==='fluid'?' (fluid)':'')+', '+q.marks+' marks');continue}
-      const r=await fetch('/api/add',{method:'POST',body:JSON.stringify({question:q,paperId:pid,replaceId:$('#prep').checked?q.id:null,newPaperTitle:$('#npt')?$('#npt').value:''})});
+  for(let b of blocks){
+    try{let q,warns,section;
+      if(b&&typeof b==='object'&&Object.keys(b).some(k=>k[0]==='@'))b=Object.entries(b).map(([k,v])=>'@'+k.replace(/^@/,'')+': '+(Array.isArray(v)?v.join('\n'):v==null?'':String(v))).join('\n');
+      if(typeof b==='object'){q={...b};section=String(q.section||'').trim();delete q.section;warns=[];
+        if(!q.id)q.id=autoId(q.type);for(const k of ['type','stem_html','marks'])if(q[k]===undefined)throw new Error((q.id||'A question')+': missing "'+k+'"');
+        const unk=(q.type==='diagnosis'?q.correct||[]:[]).filter(n=>!F[n]);if(unk.length)throw new Error(q.id+': not saved - these tests are not in the list: '+unk.join('; '))}
+      else({q,warns,section}=parseBlock(b,F,low));
+      msgs.push(...warns);
+      let target=pid;if(section){const sid=findSection(section);if(sid===null)throw new Error(q.id+': section "'+section+'" not found. Sections: '+DATA.papers.map(p=>p.title).join('; '));target=sid}
+      if(check===true){ok++;msgs.push(q.id+': '+q.type+(q.variant==='fluid'?' (fluid)':'')+', '+q.marks+' marks'+(section?' -> '+section:''));continue}
+      const r=await fetch('/api/add',{method:'POST',body:JSON.stringify({question:q,paperId:target,replaceId:$('#prep').checked?q.id:null,newPaperTitle:$('#npt')?$('#npt').value:''})});
       const j=await r.json();if(!r.ok)throw new Error(q.id+': '+j.error);ok++;
-      if(!pid){pid=j.paperId;await load();$('#pp').innerHTML=paperOpts();$('#pp').value=pid;$('#np').style.display='none'}
+      if(!target&&!pid){pid=j.paperId;await load();$('#pp').innerHTML=paperOpts();$('#pp').value=pid;$('#np').style.display='none'}
     }catch(e){msgs.push('<b>'+esc(e.message)+'</b>')}
   }
   if(check!==true){await load();listQ()}
@@ -801,4 +976,4 @@ async function saveQ(){
 }
 
 load().then(goHome);
-</script><div style="max-width:1100px;margin:24px auto;padding:0 16px;font:12px/1.5 Arial,sans-serif;color:#556">Unofficial student revision tool with original practice questions. Not affiliated with, or endorsed by, any assessment body. Questions and model answers may contain errors: always check doses and guidance against the BNF and local protocols. Your answers are saved only in this browser.</div></body></html>
+</script><div style="max-width:1100px;margin:24px auto;padding:0 16px;font:12px/1.5 Arial,sans-serif;color:#556">Unofficial student revision tool. Not affiliated with, or endorsed by, any assessment body. Questions and model answers may contain errors: always check doses and guidance against the BNF and local protocols. Your answers, and any questions you add yourself, are saved only in this browser and are not shared with anyone else.</div></body></html>
